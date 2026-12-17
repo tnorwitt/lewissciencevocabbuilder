@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lewis Vocab Builder</title>
+<style>
+:root{
+  --ink:#16202e; --paper:#fbf7ea; --grid:#ebe4ca; --card:#fff;
+  --yel:#ffd23f; --blue:#2f6fed; --bluebg:#e4edff; --org:#d45b22; --orgbg:#ffe9db;
+  --good:#1d7f55; --goodbg:#dcf5e8; --bad:#c23030; --badbg:#fde0e0; --mute:#4d5a6e;
+  --head:'Trebuchet MS','Segoe UI','Helvetica Neue',system-ui,sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;font:500 21px/1.5 var(--body);min-height:100vh}
+#app{max-width:940px;margin:0 auto;padding:12px 16px 56px}
+.mono{font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;font-size:13px;font-weight:700}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(36px,6.5vw,58px);font-weight:800}
+h2{font-size:clamp(23px,3.6vw,31px);font-weight:800}
+h3{font-size:21px;font-weight:800}
+p{margin:0 0 12px}
+sub{font-size:.7em;line-height:0}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:clamp(16px,3vw,30px);margin:14px 0}
+.tag{display:inline-block;background:var(--yel);border:2px solid var(--ink);border-radius:8px;padding:3px 10px;margin-bottom:10px}
+.lead{font-size:clamp(19px,2.3vw,22px);max-width:62ch}
+.hint{color:var(--mute);font-size:17px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.go,.btn-s,.btn-t{border:3px solid var(--ink);border-radius:12px;padding:11px 22px;font-weight:800;font-size:20px;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;min-height:52px}
+.go{background:var(--yel)} .btn-s{background:#fff} .btn-t{background:var(--bluebg)}
+.go:hover,.btn-s:hover,.btn-t:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.go:active,.btn-s:active,.btn-t:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.sm{padding:7px 14px;font-size:17px;min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.linkbtn{background:none;border:none;text-decoration:underline;color:var(--mute);font-size:16px;padding:8px 6px;min-height:44px}
+
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0}
+.logo{display:flex;align-items:center;gap:10px;background:none;border:none;padding:4px;font-family:var(--head);font-weight:800;font-size:24px}
+.logo .bk{display:inline-grid;place-items:center;width:44px;height:44px;background:var(--yel);border:3px solid var(--ink);border-radius:12px;font-size:24px}
+.top .sp{flex:1}
+.chip{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px;min-height:44px}
+.note{border:3px dashed var(--ink);border-radius:12px;padding:10px 14px;background:#fff7d1;font-size:17px;margin:10px 0}
+
+.big{display:block;width:100%;text-align:left;background:var(--yel);border:3px solid var(--ink);border-radius:16px;padding:18px 22px;box-shadow:6px 6px 0 var(--ink);margin-top:18px}
+.big:hover{transform:translate(-1px,-1px);box-shadow:8px 8px 0 var(--ink)}
+.big b{display:block;font-family:var(--head);font-size:clamp(26px,4vw,34px)}
+.big span{font-size:18px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.mini button{text-align:left;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:12px 16px;box-shadow:4px 4px 0 var(--ink);min-height:92px}
+.mini button:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.mini b{font-family:var(--head);font-size:21px;display:block}
+.mini span{font-size:16px;color:var(--mute);line-height:1.35;display:block;margin-top:2px}
+.foot{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:16px;border-top:2px dashed var(--ink);padding-top:10px}
+
+/* prompt */
+.hud{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:10px}
+.hud .stat small{display:block;color:var(--mute)}
+.hud .stat strong{font-family:var(--head);font-size:22px}
+.track{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:120px}
+.track i{height:12px;flex:1 1 12px;max-width:30px;border:2px solid var(--ink);border-radius:5px;background:#fff}
+.track i.ok{background:var(--good)} .track i.part{background:var(--yel)} .track i.no{background:#fff;background-image:repeating-linear-gradient(45deg,var(--bad) 0 3px,#fff 3px 6px)} .track i.now{background:var(--blue)}
+.kind{display:inline-block;background:var(--bluebg);border:2px solid var(--ink);border-radius:8px;padding:2px 10px;margin:0 6px 8px 0}
+.kind.retry{background:var(--orgbg)}
+.stem{font-size:clamp(23px,3.2vw,31px);font-family:var(--head);font-weight:800;line-height:1.25;margin-bottom:12px;text-wrap:pretty}
+.cue{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:14px 18px;margin:0 0 14px;font-size:clamp(21px,2.7vw,27px);font-weight:600}
+.cue small{display:block;color:var(--mute);font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;font-size:12px;font-weight:700;margin-bottom:2px}
+.vis{border:3px solid var(--ink);border-radius:14px;background:var(--paper);overflow:hidden;margin:0 auto 14px;width:min(100%,680px);aspect-ratio:2/1;max-height:48vh;cursor:zoom-in}
+.vis svg{display:block;width:100%;height:100%}
+.vis{position:relative}
+.vis::after{content:'\2315';position:absolute;right:6px;bottom:4px;font-size:17px;color:var(--mute);background:#fff;border:2px solid var(--ink);border-radius:8px;line-height:1;padding:2px 6px;opacity:.85}
+.zoom .zb::after{display:none}
+.vis.thumb{width:100%;max-height:none}
+.vopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.vopt{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px;box-shadow:3px 3px 0 var(--ink);text-align:center;font-weight:800}
+.vopt:hover:not([disabled]){background:#fffbe5}
+.vopt .vis{margin:0 0 4px;border-width:2px;max-height:none;width:100%}
+.vopt.ok{border-color:var(--good);background:var(--goodbg);box-shadow:3px 3px 0 var(--good)}
+.vopt.no{border-color:var(--bad);background:var(--badbg);box-shadow:3px 3px 0 var(--bad)}
+.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.ans input{flex:1 1 260px;min-width:0;font:inherit;font-size:25px;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;background:#fff;min-height:56px}
+.ans label{flex:1 1 100%;font-weight:700;font-size:17px;color:var(--mute)}
+.hrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.hintline{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.12em;background:#fff7d1;border:2px dashed var(--ink);border-radius:10px;padding:6px 12px;display:inline-block}
+.opts{display:grid;gap:10px;margin-top:10px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.opts.two .opt{min-height:60px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:12px 16px;font-size:clamp(20px,2.4vw,24px);font-weight:700;box-shadow:3px 3px 0 var(--ink);min-height:60px}
+.opt>span:not(.k):not(.mk){flex:1 1 auto;min-width:0;overflow-wrap:break-word}
+.opt .mk{flex:none}
+.opt .k{flex:0 0 auto;display:inline-grid;place-items:center;width:32px;height:32px;border:2px solid var(--ink);border-radius:8px;background:var(--yel);font-family:var(--mono);font-size:15px;font-weight:700}
+.opt:hover:not([disabled]){background:#fffbe5}
+.opt.ok{background:var(--goodbg);border-color:var(--good);box-shadow:3px 3px 0 var(--good)}
+.opt.no{background:var(--badbg);border-color:var(--bad);box-shadow:3px 3px 0 var(--bad)}
+.opt .mk{margin-left:auto;font-weight:800}
+.opt[disabled]{cursor:default}
+.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.bnote{font-weight:700;font-size:17px;color:var(--mute);margin:12px 0 0}
+
+/* equation tap */
+.eqrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-family:var(--mono);font-size:clamp(24px,4.6vw,40px);font-weight:700;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:16px 12px;margin-bottom:14px}
+.eqrow .side,.eqrow .arrow{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;font:inherit;min-height:60px}
+.eqrow .side:hover:not([disabled]),.eqrow .arrow:hover:not([disabled]){background:#fffbe5}
+.eqrow .side.ok,.eqrow .arrow.ok,.eqrow .tk.ok{background:var(--goodbg);border-color:var(--good)}
+.eqrow .side.no,.eqrow .arrow.no,.eqrow .tk.no{background:var(--badbg);border-color:var(--bad)}
+.eqrow .tk{background:#fff;border:3px solid var(--ink);border-radius:8px;font:inherit;padding:0 8px;min-height:48px;min-width:44px}
+.eqrow .tk.sub{font-size:.62em;min-height:34px;min-width:30px;padding:0 4px;align-self:flex-end;margin-left:-2px}
+.eqrow .tk:hover:not([disabled]){background:#fffbe5}
+.eqrow .tm{display:inline-flex;align-items:flex-end;gap:2px;margin:0 4px}
+.eqrow .plain{padding:0 4px}
+.thermo{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:0 0 14px;font-family:var(--head);font-weight:800;font-size:clamp(26px,4.5vw,38px)}
+.thermo div{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:8px 20px;text-align:center}
+.thermo small{display:block;font-family:var(--mono);font-size:12px;color:var(--mute);text-transform:uppercase}
+.wrs{font-size:clamp(20px,2.6vw,25px);font-weight:700;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:12px}
+.wrs u{text-decoration-thickness:3px;text-decoration-color:var(--bad);text-underline-offset:4px}
+
+/* feedback */
+.fb{margin-top:14px;border:3px solid var(--ink);border-radius:14px;padding:14px 18px;font-size:21px}
+.fb.ok{background:var(--goodbg)} .fb.help{background:#fff7d1} .fb.no{background:var(--badbg)}
+.fb .hd{font-family:var(--head);font-size:26px;font-weight:800;display:block;margin-bottom:4px}
+.fb .line{margin:6px 0}
+.fb .tagl{display:inline-block;font-family:var(--mono);font-size:12px;text-transform:uppercase;font-weight:700;border:2px solid var(--ink);border-radius:6px;padding:0 6px;margin-right:6px;background:#fff}
+.fb details{margin-top:8px}
+.fb summary{cursor:pointer;font-weight:800;font-size:17px}
+.fb .vis{width:min(100%,380px);margin:8px 0}
+.why{margin-top:12px;border-top:2px dashed var(--ink);padding-top:10px}
+.why .opts{margin-top:6px}
+.why .opt{font-size:18px;min-height:46px}
+
+/* self check */
+.selfbox textarea{width:100%;min-height:96px;font:inherit;font-size:19px;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;resize:vertical}
+.sk{border:3px solid var(--ink);border-radius:12px;background:#fff;touch-action:none;width:100%;max-width:560px;aspect-ratio:2/1;display:block;cursor:crosshair}
+.keys{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.keys label{display:flex;gap:10px;align-items:center;font-weight:700;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;background:#fff;cursor:pointer}
+.keys input{width:22px;height:22px}
+
+/* collection */
+.stat4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.kv{border:3px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.kv small{display:block;color:var(--mute);font-size:15px;line-height:1.3} .kv strong{font-family:var(--head);font-size:26px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:12px 0}
+.tile{border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tile .sym{display:flex;gap:10px;align-items:center}
+.tile .s{font-family:var(--head);font-weight:800;font-size:30px;width:54px;height:54px;border:3px solid var(--ink);border-radius:10px;display:grid;place-items:center;background:var(--paper);flex:none}
+.tile b{font-family:var(--head);font-size:21px;line-height:1.15}
+.st{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;font-weight:800;font-size:15px;width:fit-content}
+.st.new{background:#fff;border-style:dashed} .st.practiced{background:var(--bluebg)} .st.ready{background:var(--yel)} .st.demo{background:var(--goodbg)} .st.needs{background:var(--orgbg)}
+.tile .meta{font-size:15px;color:var(--mute);line-height:1.35}
+.tile .ref{border-top:2px dashed var(--ink);padding-top:8px;font-size:17px}
+.tile .ref .vis{width:100%;margin:6px 0}
+.legend dt{font-weight:800;margin-top:6px} .legend dd{margin:0 0 4px;color:var(--mute);font-size:17px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 20px;font-weight:700;z-index:50;max-width:90vw;text-align:center}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (max-width:560px){body{font-size:20px}.logo{font-size:20px}.vis{max-height:38vh}.tw{overflow-x:auto}.tw table{min-width:560px}}
+@media (max-height:700px){.vis{max-height:34vh;margin-bottom:8px}}
+@media (max-width:560px){.top{gap:6px}.top .logo{font-size:18px}.logo .bk{width:34px;height:34px;font-size:18px}.card{padding:14px;margin:8px 0;box-shadow:4px 4px 0 var(--ink)}.hud{gap:8px}.hud .stat small{display:none}}
+.lvp{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.lvp i{width:16px;height:10px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+.lvp i.done{background:var(--good)} .lvp i.now{background:var(--blue)}
+.lvrow{font-size:16px;font-weight:700}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:6px 0}
+.mcol{display:flex;flex-direction:column;gap:12px;justify-content:space-around}
+.mw,.mp{border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:3px 3px 0 var(--ink);font-weight:800}
+.mw{font-size:clamp(19px,2.4vw,24px);padding:8px 12px;min-height:56px;text-align:center}
+.mp{padding:5px}
+.mp .vis{margin:0 auto;border-width:2px;width:auto;height:clamp(84px,16.5vh,124px);max-height:none;max-width:100%}
+.intro .vis{max-height:30vh}
+.mcol{gap:10px}
+.mw:hover:not([disabled]),.mp:hover:not([disabled]){background:#fffbe5}
+.mw.sel,.mp.sel{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);background:var(--bluebg)}
+.mw.ok,.mp.ok{border-color:var(--good);background:var(--goodbg);box-shadow:3px 3px 0 var(--good)}
+.mw.no,.mp.no{border-color:var(--bad);background:var(--badbg);box-shadow:3px 3px 0 var(--bad)}
+.go[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* ================= shell ================= */
+.wrap{max-width:980px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 0 2px;flex-wrap:wrap}
+.topbar.bare .lg{display:none}
+.lg{display:flex;align-items:center;gap:11px;background:none;border:none;padding:4px;font-family:var(--head);font-weight:800;font-size:23px;cursor:pointer}
+.lg .bk{display:inline-grid;place-items:center;width:46px;height:46px;background:var(--yel);border:3px solid var(--ink);border-radius:13px;font-size:25px;flex:none}
+.topbar .sp{flex:1}
+.tbtn{border:3px solid var(--ink);background:#fff;border-radius:999px;padding:7px 16px;font-weight:800;font-size:16px;min-height:44px;box-shadow:3px 3px 0 var(--ink)}
+.tbtn:hover{background:#fffbe5;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.rankchip{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--ink);border-radius:999px;padding:5px 16px 5px 6px;background:#fff;font-weight:800;font-size:16px}
+.rankchip i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--yel);border:2px solid var(--ink);font-style:normal;font-size:15px;font-family:var(--head)}
+/* ================= hud ================= */
+.hudbar{display:flex;align-items:center;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+.rnd{font-family:var(--head);font-weight:800;font-size:19px;white-space:nowrap}
+.rnd .of{color:var(--mute);font-weight:700;font-size:15px}
+.pbar{flex:1 1 90px;min-width:70px;height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent,var(--blue));transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.sc{font-family:var(--head);font-weight:800;font-size:24px;min-width:3ch;text-align:right;position:relative}
+.sc.bump{animation:bump .35s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+.stk{font-weight:800;font-size:15px;border:3px solid transparent;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.stk.on{border-color:var(--ink);background:var(--yel);animation:bump .3s ease}
+.exitb{border:3px solid var(--ink);background:#fff;border-radius:10px;padding:5px 13px;font-weight:800;font-size:16px;min-height:44px;flex:none}
+.exitb:hover{background:var(--badbg)}
+.pop{position:absolute;right:0;top:-6px;font-family:var(--head);font-weight:800;font-size:22px;color:var(--good);pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.card.q{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ================= home ================= */
+.brand{display:flex;align-items:center;gap:15px;margin-bottom:8px}
+.brand .bk{display:inline-grid;place-items:center;width:66px;height:66px;background:var(--yel);border:3px solid var(--ink);border-radius:16px;font-size:36px;flex:none}
+.rankrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:3px solid var(--ink);border-radius:14px;background:var(--paper);padding:12px 16px;margin:16px 0 4px}
+.rankrow b{font-family:var(--head);font-size:23px}
+.rankbar{flex:1 1 140px;min-width:110px;height:14px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.rankbar i{display:block;height:100%;background:var(--good)}
+.rmap{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rm{border:3px solid var(--ink);border-radius:999px;padding:5px 15px;font-weight:800;font-size:16px;background:#fff;color:var(--mute)}
+.rm.done{background:var(--goodbg);color:var(--ink)}
+.rm.now{background:var(--yel);color:var(--ink)}
+.rm.arc{background:var(--orgbg);color:var(--ink)}
+/* ================= contents ================= */
+.modal{position:fixed;inset:0;background:rgba(22,32,46,.55);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.modal .card{max-width:520px;width:100%;margin:0}
+.tg{margin-bottom:14px}
+.tgh{color:var(--mute);font-size:13px;margin-bottom:6px}
+.tl{display:block;width:100%;text-align:left;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:11px 15px;font-weight:800;font-size:18px;margin-bottom:8px;box-shadow:3px 3px 0 var(--ink);min-height:50px}
+.tl:hover{background:#fffbe5;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.tl small{display:block;font-weight:600;font-size:15px;color:var(--mute)}
+.tl[disabled]{opacity:.5;box-shadow:none;cursor:not-allowed}
+/* ================= arcade ================= */
+.arcbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.lives{display:flex;gap:5px}
+.lives i{width:22px;height:22px;border:3px solid var(--ink);border-radius:999px;background:var(--bad)}
+.lives i.gone{background:#fff}
+.clock{flex:1 1 120px;min-width:90px;height:18px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.clock i{display:block;height:100%;background:var(--good);width:100%}
+.clock.warn i{background:var(--bad)}
+.combo{font-family:var(--head);font-weight:800;font-size:22px;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;background:var(--yel)}
+.big-score{font-family:var(--head);font-size:clamp(54px,11vw,86px);font-weight:800;line-height:1}
+/* ================= words ================= */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:14px 0}
+.wc{border:3px solid var(--ink);border-radius:12px;padding:10px 14px;background:#fff}
+.wc b{font-family:var(--head);font-size:21px;display:block}
+.wc span{font-size:15px;color:var(--mute);line-height:1.3;display:block}
+.wc.new{border-style:dashed} .wc.practiced,.wc.typed{background:var(--bluebg)}
+.wc.ready{background:var(--yel)} .wc.demo{background:var(--goodbg)} .wc.needs{background:var(--orgbg)}
+/* ================= misc ================= */
+.fb .pts{font-family:var(--head);background:var(--yel);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:19px;margin-left:6px}
+.vis{position:relative}
+.vis::after{content:'\2315';position:absolute;right:6px;bottom:4px;font-size:17px;color:var(--mute);background:#fff;border:2px solid var(--ink);border-radius:8px;line-height:1;padding:2px 6px;opacity:.85}
+.zoom{position:fixed;inset:0;background:rgba(22,32,46,.92);z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.zoom .zb{background:var(--paper);border:3px solid var(--ink);border-radius:14px;width:min(100%,1100px);max-height:78vh;aspect-ratio:2/1;overflow:hidden}
+.zoom .zb svg{display:block;width:100%;height:100%}
+.zoom .zb::after{display:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.bank{margin-top:10px}
+.namebox{border:3px dashed var(--ink);border-radius:14px;background:#fff7d1;padding:12px 16px;margin-top:14px}
+.namebox label{display:block;font-weight:800;font-size:17px;margin-bottom:8px}
+.nmrow{display:flex;gap:10px;flex-wrap:wrap}
+.nmrow input{flex:1 1 180px;min-width:0;font:inherit;font-size:21px;font-weight:700;border:3px solid var(--ink);border-radius:12px;padding:9px 13px;background:#fff;min-height:52px}
+.namebox .hint{margin:8px 0 0;font-size:15px}
+@media (max-width:560px){.rnd{font-size:17px}.sc{font-size:21px}.brand .bk{width:54px;height:54px;font-size:30px}.lg{font-size:19px}.lg .bk{width:38px;height:38px;font-size:21px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+'use strict';
+/* ==========================================================================
+   LEWIS VOCAB BUILDER · Lewis Leopards Science
+   One self-contained file. No network requests. Progress stays on this device.
+   ========================================================================== */
+
+/* ---------- embedded visuals (simplified instructional models) ---------- */
+const VIS={"atom1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><circle cx=\"360\" cy=\"175\" r=\"86\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360\" y=\"200.2\" font-size=\"72\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">He</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Particle models are not drawn to scale</text></svg>","atom2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><circle cx=\"360\" cy=\"175\" r=\"86\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360\" y=\"200.2\" font-size=\"72\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Particle models are not drawn to scale</text></svg>","atom_molecule_contrast1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"28\" y=\"42\" width=\"316\" height=\"250\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"376\" y=\"42\" width=\"316\" height=\"250\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"58\" y=\"82\" font-size=\"38\" fill=\"#4d5a6e\" text-anchor=\"start\" font-weight=\"700\">A</text><text x=\"406\" y=\"82\" font-size=\"38\" fill=\"#4d5a6e\" text-anchor=\"start\" font-weight=\"700\">B</text><circle cx=\"186\" cy=\"175\" r=\"66\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"186\" y=\"194.6\" font-size=\"56\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">He</text><line x1=\"534\" y1=\"142\" x2=\"472.08\" y2=\"185.2\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"534\" y1=\"142\" x2=\"595.92\" y2=\"185.2\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"472.08\" cy=\"185.2\" r=\"25.919999999999998\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"472.08\" y=\"193.6\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"595.92\" cy=\"185.2\" r=\"25.919999999999998\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"595.92\" y=\"193.6\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"534\" cy=\"142\" r=\"38.879999999999995\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"534\" y=\"154.6\" font-size=\"36\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Count the bonded groups, not the single pieces</text></svg>","atom_molecule_contrast2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"28\" y=\"42\" width=\"316\" height=\"250\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"376\" y=\"42\" width=\"316\" height=\"250\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"58\" y=\"82\" font-size=\"38\" fill=\"#4d5a6e\" text-anchor=\"start\" font-weight=\"700\">A</text><text x=\"406\" y=\"82\" font-size=\"38\" fill=\"#4d5a6e\" text-anchor=\"start\" font-weight=\"700\">B</text><circle cx=\"534\" cy=\"175\" r=\"66\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"534\" y=\"194.6\" font-size=\"56\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">He</text><line x1=\"186\" y1=\"142\" x2=\"124.08000000000001\" y2=\"185.2\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><line x1=\"186\" y1=\"142\" x2=\"247.92\" y2=\"185.2\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"124.08000000000001\" cy=\"185.2\" r=\"25.919999999999998\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"124.08000000000001\" y=\"193.6\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"247.92\" cy=\"185.2\" r=\"25.919999999999998\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"247.92\" y=\"193.6\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"186\" cy=\"142\" r=\"38.879999999999995\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"186\" y=\"154.6\" font-size=\"36\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Count the bonded groups, not the single pieces</text></svg>","calorie1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"176\" y=\"18\" width=\"368\" height=\"282\" rx=\"12\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"74\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">Nutrition Facts</text><line x1=\"196\" y1=\"92\" x2=\"524\" y2=\"92\" stroke=\"#16202e\" stroke-width=\"6\"/><text x=\"206\" y=\"128\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"600\">Serving size</text><text x=\"514\" y=\"128\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"end\" font-weight=\"600\">1 serving</text><line x1=\"196\" y1=\"146\" x2=\"524\" y2=\"146\" stroke=\"#16202e\" stroke-width=\"3\"/><rect x=\"196\" y=\"162\" width=\"328\" height=\"104\" rx=\"10\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"216\" y=\"196\" font-size=\"27\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"700\">Food energy</text><text x=\"228\" y=\"244\" font-size=\"44\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"800\">190</text><line x1=\"300\" y1=\"250\" x2=\"480\" y2=\"250\" stroke=\"#d45b22\" stroke-width=\"5\"/><text x=\"390\" y=\"240\" font-size=\"36\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"800\">?</text><text x=\"360.0\" y=\"338\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The unit has been left off this label</text></svg>","calorie2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"176\" y=\"18\" width=\"368\" height=\"282\" rx=\"12\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"74\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">Nutrition Facts</text><line x1=\"196\" y1=\"92\" x2=\"524\" y2=\"92\" stroke=\"#16202e\" stroke-width=\"6\"/><text x=\"206\" y=\"128\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"600\">Serving size</text><text x=\"514\" y=\"128\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"end\" font-weight=\"600\">1 serving</text><line x1=\"196\" y1=\"146\" x2=\"524\" y2=\"146\" stroke=\"#16202e\" stroke-width=\"3\"/><rect x=\"196\" y=\"162\" width=\"328\" height=\"104\" rx=\"10\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"216\" y=\"196\" font-size=\"27\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"700\">Food energy</text><text x=\"228\" y=\"244\" font-size=\"44\" fill=\"#16202e\" text-anchor=\"start\" font-weight=\"800\">95</text><line x1=\"300\" y1=\"250\" x2=\"480\" y2=\"250\" stroke=\"#d45b22\" stroke-width=\"5\"/><text x=\"390\" y=\"240\" font-size=\"36\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"800\">?</text><text x=\"360.0\" y=\"338\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The unit has been left off this label</text></svg>","carbohydrate1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">SUGAR</text><path d=\"M360 122 L400 145 L400 191 L360 214 L320 191 L320 145 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"231.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"268.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"323.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"415.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"452.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","carbohydrate2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">STARCH</text><path d=\"M286 131 L318 150 L318 186 L286 205 L254 186 L254 150 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><path d=\"M360 131 L392 150 L392 186 L360 205 L328 186 L328 150 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><path d=\"M434 131 L466 150 L466 186 L434 205 L402 186 L402 150 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"231.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"268.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"323.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"415.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"452.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","carbohydrate_bread":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><path d=\"M212 250 L212 150 C212 96 268 72 360 72 C452 72 508 96 508 150 L508 250 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M248 250 L248 162 C248 126 292 110 360 110 C428 110 472 126 472 162 L472 250 Z\" fill=\"#fff6d8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">BREAD</text></svg>","carbohydrate_sugar":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><path d=\"M218 107.36 L322 107.36 L322 211.36 L218 211.36 Z\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M218 107.36 L253.36 72 L357.36 72 L322 107.36 Z\" fill=\"#fff6d8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M322 107.36 L357.36 72 L357.36 176 L322 211.36 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M360 107.36 L464 107.36 L464 211.36 L360 211.36 Z\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M360 107.36 L395.36 72 L499.36 72 L464 107.36 Z\" fill=\"#fff6d8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M464 107.36 L499.36 72 L499.36 176 L464 211.36 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M290 195.36 L394 195.36 L394 299.36 L290 299.36 Z\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M290 195.36 L325.36 160 L429.36 160 L394 195.36 Z\" fill=\"#fff6d8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M394 195.36 L429.36 160 L429.36 264 L394 299.36 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linejoin=\"round\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">SUGAR</text></svg>","chemical_energy1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"16\" y=\"104\" width=\"196\" height=\"142\" rx=\"16\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"114\" y=\"172\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">FUEL</text><text x=\"114\" y=\"208\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">wood, gas</text><text x=\"114\" y=\"278\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">plus oxygen</text><line x1=\"226\" y1=\"174\" x2=\"290\" y2=\"174\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"258\" y=\"214\" font-size=\"23\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><rect x=\"304\" y=\"104\" width=\"212\" height=\"142\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"410\" y=\"164\" font-size=\"31\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">NEW</text><text x=\"410\" y=\"202\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">SUBSTANCES</text><line x1=\"530\" y1=\"174\" x2=\"626\" y2=\"174\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"624\" y=\"130\" font-size=\"26\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\">ENERGY</text><text x=\"626\" y=\"222\" font-size=\"24\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"600\">MOVES OUT</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The energy comes from how the atoms are arranged</text></svg>","chemical_energy2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"16\" y=\"104\" width=\"196\" height=\"142\" rx=\"16\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"114\" y=\"172\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">FOOD</text><text x=\"114\" y=\"208\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">toast, nuts</text><text x=\"114\" y=\"278\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">plus oxygen</text><line x1=\"226\" y1=\"174\" x2=\"290\" y2=\"174\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"258\" y=\"214\" font-size=\"23\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><rect x=\"304\" y=\"104\" width=\"212\" height=\"142\" rx=\"16\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"410\" y=\"164\" font-size=\"31\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">NEW</text><text x=\"410\" y=\"202\" font-size=\"26\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">SUBSTANCES</text><line x1=\"530\" y1=\"174\" x2=\"626\" y2=\"174\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"624\" y=\"130\" font-size=\"26\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\">ENERGY</text><text x=\"626\" y=\"222\" font-size=\"24\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"600\">MOVES OUT</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The energy comes from how the atoms are arranged</text></svg>","chemical_equation1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"70.86000000000001\" y=\"138.7\" width=\"578.28\" height=\"81.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"108.30000000000001\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"150.48000000000002\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"177.48\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"237.72\" y=\"190\" font-size=\"54\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"303.36\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"330.36\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"377.7\" y1=\"174.88\" x2=\"461.7\" y2=\"174.88\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"419.7\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"517.14\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"559.3199999999999\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"586.3199999999999\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"614.4\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>","chemical_equation2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"-3.9400000000000546\" y=\"146.3\" width=\"727.8800000000001\" height=\"69.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"28.319999999999943\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"56.83999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"79.83999999999993\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">4</text><text x=\"135.59999999999994\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"198.25999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"235.07999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"258.0799999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"303.73999999999995\" y1=\"177.12\" x2=\"387.73999999999995\" y2=\"177.12\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"345.73999999999995\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"437.99999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"466.5199999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"489.5199999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"545.28\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"607.9399999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"644.76\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"667.76\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"691.68\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>","chemical_reaction1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"170\" y=\"44\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">BEFORE</text><text x=\"560\" y=\"44\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">AFTER</text><line x1=\"360\" y1=\"60\" x2=\"360\" y2=\"300\" stroke=\"#4d5a6e\" stroke-width=\"3\" stroke-dasharray=\"10 8\"/><line x1=\"330\" y1=\"175\" x2=\"392\" y2=\"175\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"83.19999999999999\" y1=\"108\" x2=\"156.8\" y2=\"108\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"83.19999999999999\" cy=\"108\" r=\"25.6\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"83.19999999999999\" y=\"116.4\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"156.8\" cy=\"108\" r=\"25.6\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"156.8\" y=\"116.4\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><line x1=\"83.19999999999999\" y1=\"240\" x2=\"156.8\" y2=\"240\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"83.19999999999999\" cy=\"240\" r=\"25.6\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"83.19999999999999\" y=\"248.4\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"156.8\" cy=\"240\" r=\"25.6\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"156.8\" y=\"248.4\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><line x1=\"210.56\" y1=\"174\" x2=\"293.44\" y2=\"174\" stroke=\"#16202e\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"210.56\" cy=\"174\" r=\"31.08\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"210.56\" y=\"183.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"293.44\" cy=\"174\" r=\"31.08\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"293.44\" y=\"183.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><line x1=\"470\" y1=\"100\" x2=\"420.12\" y2=\"134.8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"470\" y1=\"100\" x2=\"519.88\" y2=\"134.8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"420.12\" cy=\"134.8\" r=\"20.88\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"420.12\" y=\"143.20000000000002\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"519.88\" cy=\"134.8\" r=\"20.88\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"519.88\" y=\"143.20000000000002\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"470\" cy=\"100\" r=\"31.319999999999997\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"470\" y=\"109.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><line x1=\"616\" y1=\"192\" x2=\"566.12\" y2=\"226.8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linecap=\"round\"/><line x1=\"616\" y1=\"192\" x2=\"665.88\" y2=\"226.8\" stroke=\"#16202e\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"566.12\" cy=\"226.8\" r=\"20.88\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"566.12\" y=\"235.20000000000002\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"665.88\" cy=\"226.8\" r=\"20.88\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"665.88\" y=\"235.20000000000002\" font-size=\"24\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"616\" cy=\"192\" r=\"31.319999999999997\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"616\" y=\"201.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">4 hydrogen and 2 oxygen on both sides</text></svg>","chemical_reaction2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"170\" y=\"44\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">BEFORE</text><text x=\"560\" y=\"44\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">AFTER</text><line x1=\"360\" y1=\"60\" x2=\"360\" y2=\"300\" stroke=\"#4d5a6e\" stroke-width=\"3\" stroke-dasharray=\"10 8\"/><line x1=\"330\" y1=\"175\" x2=\"392\" y2=\"175\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><circle cx=\"124\" cy=\"172\" r=\"44\" fill=\"#3b3b3b\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"124\" y=\"186.0\" font-size=\"40\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">C</text><line x1=\"216.56\" y1=\"172\" x2=\"299.44\" y2=\"172\" stroke=\"#16202e\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"216.56\" cy=\"172\" r=\"31.08\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"216.56\" y=\"181.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"299.44\" cy=\"172\" r=\"31.08\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"299.44\" y=\"181.8\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><line x1=\"465.12\" y1=\"172\" x2=\"630.88\" y2=\"172\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\"/><circle cx=\"465.12\" cy=\"172\" r=\"32.56\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"465.12\" y=\"182.85\" font-size=\"31\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"630.88\" cy=\"172\" r=\"32.56\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"630.88\" y=\"182.85\" font-size=\"31\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"548\" cy=\"172\" r=\"35.519999999999996\" fill=\"#3b3b3b\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"548\" y=\"183.2\" font-size=\"32\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">C</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">1 carbon and 2 oxygen on both sides</text></svg>","coefficient1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"108.30000000000001\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"150.48000000000002\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"177.48\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"237.72\" y=\"190\" font-size=\"54\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"303.36\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"330.36\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"377.7\" y1=\"174.88\" x2=\"461.7\" y2=\"174.88\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"419.7\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><rect x=\"488.7\" y=\"145.72\" width=\"56.879999999999995\" height=\"60.480000000000004\" rx=\"8\" fill=\"#ffd23f\" stroke=\"#d45b22\" stroke-width=\"4\"/><text x=\"517.14\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"559.3199999999999\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"586.3199999999999\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"614.4\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The big number in front is highlighted</text></svg>","coefficient2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"28.319999999999943\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"56.83999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"79.83999999999993\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">4</text><text x=\"135.59999999999994\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"198.25999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"235.07999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"258.0799999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"303.73999999999995\" y1=\"177.12\" x2=\"387.73999999999995\" y2=\"177.12\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"345.73999999999995\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"437.99999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"466.5199999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"489.5199999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"545.28\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><rect x=\"582.38\" y=\"152.28\" width=\"51.12\" height=\"51.52\" rx=\"8\" fill=\"#ffd23f\" stroke=\"#d45b22\" stroke-width=\"4\"/><text x=\"607.9399999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"644.76\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"667.76\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"691.68\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The big number in front is highlighted</text></svg>","endothermic1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"360.0\" y=\"52\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">SURROUNDINGS</text><rect x=\"265\" y=\"95\" width=\"190\" height=\"150\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"160\" font-size=\"30\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">REACTION</text><text x=\"360\" y=\"196\" font-size=\"26\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">system</text><line x1=\"110\" y1=\"130\" x2=\"250\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"130\" x2=\"470\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"110\" y1=\"170\" x2=\"250\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"170\" x2=\"470\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"110\" y1=\"210\" x2=\"250\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"210\" x2=\"470\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"180\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY IN</text><text x=\"540\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY IN</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The water around it gets colder</text></svg>","endothermic2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"360.0\" y=\"52\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">SURROUNDINGS</text><rect x=\"265\" y=\"95\" width=\"190\" height=\"150\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"160\" font-size=\"30\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">REACTION</text><text x=\"360\" y=\"196\" font-size=\"26\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">system</text><line x1=\"110\" y1=\"130\" x2=\"250\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"130\" x2=\"470\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"110\" y1=\"170\" x2=\"250\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"170\" x2=\"470\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"110\" y1=\"210\" x2=\"250\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"610\" y1=\"210\" x2=\"470\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"180\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY IN</text><text x=\"540\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY IN</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Energy is absorbed from the surroundings</text></svg>","exothermic1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"360.0\" y=\"52\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">SURROUNDINGS</text><rect x=\"265\" y=\"95\" width=\"190\" height=\"150\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"160\" font-size=\"30\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">REACTION</text><text x=\"360\" y=\"196\" font-size=\"26\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">system</text><line x1=\"250\" y1=\"130\" x2=\"110\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"130\" x2=\"610\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"250\" y1=\"170\" x2=\"110\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"170\" x2=\"610\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"250\" y1=\"210\" x2=\"110\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"210\" x2=\"610\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"180\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY OUT</text><text x=\"540\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY OUT</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">The water around it gets warmer</text></svg>","exothermic2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><text x=\"360.0\" y=\"52\" font-size=\"28\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"3\">SURROUNDINGS</text><rect x=\"265\" y=\"95\" width=\"190\" height=\"150\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"160\" font-size=\"30\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">REACTION</text><text x=\"360\" y=\"196\" font-size=\"26\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">system</text><line x1=\"250\" y1=\"130\" x2=\"110\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"130\" x2=\"610\" y2=\"130\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"250\" y1=\"170\" x2=\"110\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"170\" x2=\"610\" y2=\"170\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"250\" y1=\"210\" x2=\"110\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><line x1=\"470\" y1=\"210\" x2=\"610\" y2=\"210\" stroke=\"#d45b22\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"180\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY OUT</text><text x=\"540\" y=\"275\" font-size=\"28\" fill=\"#d45b22\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"1\">ENERGY OUT</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Energy is released to the surroundings</text></svg>","lipid1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">FAT</text><path d=\"M360 114 C406 164 400 216 360 216 C320 216 314 164 360 114 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"231.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"268.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"323.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"415.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"452.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","lipid2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">OIL</text><path d=\"M360 114 C406 164 400 216 360 216 C320 216 314 164 360 114 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"231.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"268.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"323.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"415.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"452.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","lipid_butter":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><path d=\"M232 238 L292 150 L512 150 L452 238 Z\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M232 238 L232 190 L292 102 L512 102 L512 150\" fill=\"#fff6d8\" stroke=\"#16202e\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M292 150 L292 102\" stroke=\"#16202e\" stroke-width=\"5\"/><path d=\"M232 190 L292 150 L512 150\" fill=\"none\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">BUTTER</text></svg>","lipid_oil":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"298\" y=\"110\" width=\"124\" height=\"166\" rx=\"16\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"6\"/><rect x=\"336\" y=\"58\" width=\"48\" height=\"56\" rx=\"8\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"6\"/><rect x=\"318\" y=\"160\" width=\"84\" height=\"60\" rx=\"8\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">OIL</text></svg>","molecule1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><line x1=\"360\" y1=\"150\" x2=\"274.0\" y2=\"210.0\" stroke=\"#16202e\" stroke-width=\"10\" stroke-linecap=\"round\"/><line x1=\"360\" y1=\"150\" x2=\"446.0\" y2=\"210.0\" stroke=\"#16202e\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"274.0\" cy=\"210.0\" r=\"36.0\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"274.0\" y=\"221.9\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"446.0\" cy=\"210.0\" r=\"36.0\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"446.0\" y=\"221.9\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><circle cx=\"360\" cy=\"150\" r=\"54.0\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360\" y=\"167.5\" font-size=\"50\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Particle models are not drawn to scale</text></svg>","molecule2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><line x1=\"248.0\" y1=\"170\" x2=\"472.0\" y2=\"170\" stroke=\"#16202e\" stroke-width=\"10\" stroke-linecap=\"round\"/><circle cx=\"248.0\" cy=\"170\" r=\"44.0\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"248.0\" y=\"184.7\" font-size=\"42\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"472.0\" cy=\"170\" r=\"44.0\" fill=\"#c23030\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"472.0\" y=\"184.7\" font-size=\"42\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">O</text><circle cx=\"360\" cy=\"170\" r=\"48.0\" fill=\"#3b3b3b\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"360\" y=\"185.4\" font-size=\"44\" fill=\"#fff\" text-anchor=\"middle\" font-weight=\"700\">C</text><text x=\"360.0\" y=\"345\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">Particle models are not drawn to scale</text></svg>","products1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"481.7\" y=\"138.7\" width=\"165.44\" height=\"81.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"108.30000000000001\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"150.48000000000002\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"177.48\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"237.72\" y=\"190\" font-size=\"54\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"303.36\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"330.36\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"377.7\" y1=\"174.88\" x2=\"461.7\" y2=\"174.88\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"419.7\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"517.14\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"559.3199999999999\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"586.3199999999999\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"614.4\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>","products2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"407.73999999999995\" y=\"146.3\" width=\"314.2000000000001\" height=\"69.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"28.319999999999943\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"56.83999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"79.83999999999993\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">4</text><text x=\"135.59999999999994\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"198.25999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"235.07999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"258.0799999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"303.73999999999995\" y1=\"177.12\" x2=\"387.73999999999995\" y2=\"177.12\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"345.73999999999995\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"437.99999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"466.5199999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"489.5199999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"545.28\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"607.9399999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"644.76\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"667.76\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"691.68\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>","protein1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">AMINO ACID CHAIN</text><line x1=\"237\" y1=\"168\" x2=\"319\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"319\" y1=\"168\" x2=\"401\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"401\" y1=\"168\" x2=\"483\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"237\" cy=\"168\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"319\" cy=\"168\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"401\" cy=\"168\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"483\" cy=\"168\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"185.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"222.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"277.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"314.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"369.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"406.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><rect x=\"461.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"498.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">N</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","protein2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"60\" y=\"30\" width=\"600\" height=\"294\" rx=\"18\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"5\"/><text x=\"360\" y=\"92\" font-size=\"42\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">AMINO ACIDS LINKED</text><line x1=\"237\" y1=\"168\" x2=\"319\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"319\" y1=\"168\" x2=\"401\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"401\" y1=\"168\" x2=\"483\" y2=\"168\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"237\" cy=\"168\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"319\" cy=\"168\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"401\" cy=\"168\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"483\" cy=\"168\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"185.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"222.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">C</text><rect x=\"277.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"314.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">H</text><rect x=\"369.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"406.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">O</text><rect x=\"461.0\" y=\"246\" width=\"74\" height=\"56\" rx=\"12\" fill=\"#fbf7ea\" stroke=\"#16202e\" stroke-width=\"4\"/><text x=\"498.0\" y=\"286\" font-size=\"34\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">N</text><text x=\"360\" y=\"232\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"700\" letter-spacing=\"2\">COMMON ELEMENTS</text></svg>","protein_chain":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><line x1=\"237\" y1=\"160\" x2=\"319\" y2=\"160\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"319\" y1=\"160\" x2=\"401\" y2=\"160\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><line x1=\"401\" y1=\"160\" x2=\"483\" y2=\"160\" stroke=\"#16202e\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"237\" cy=\"160\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"319\" cy=\"160\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"401\" cy=\"160\" r=\"31\" fill=\"#2f6fed\" stroke=\"#16202e\" stroke-width=\"4\"/><circle cx=\"483\" cy=\"160\" r=\"31\" fill=\"#1d7f55\" stroke=\"#16202e\" stroke-width=\"4\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">AMINO ACID CHAIN</text></svg>","protein_egg":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><ellipse cx=\"360\" cy=\"168\" rx=\"166\" ry=\"104\" fill=\"#fff\" stroke=\"#16202e\" stroke-width=\"6\"/><circle cx=\"360\" cy=\"168\" r=\"56\" fill=\"#ffd23f\" stroke=\"#16202e\" stroke-width=\"5\"/><rect x=\"0\" y=\"0\" width=\"0\" height=\"0\" rx=\"14\" fill=\"none\" stroke=\"none\" stroke-width=\"0\"/><text x=\"360\" y=\"330\" font-size=\"36\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"700\">EGG</text></svg>","reactants1":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"72.86000000000001\" y=\"138.7\" width=\"284.84\" height=\"81.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"108.30000000000001\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"150.48000000000002\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"177.48\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"237.72\" y=\"190\" font-size=\"54\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"303.36\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"330.36\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"377.7\" y1=\"174.88\" x2=\"461.7\" y2=\"174.88\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"419.7\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"517.14\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"559.3199999999999\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"586.3199999999999\" y=\"201.88\" font-size=\"33\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"614.4\" y=\"190\" font-size=\"54\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>","reactants2":"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 720 360\" aria-hidden=\"true\" focusable=\"false\" font-family=\"system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif\"><defs><marker id=\"ah\" viewBox=\"0 0 12 12\" refX=\"10\" refY=\"6\" markerWidth=\"5\" markerHeight=\"5\" orient=\"auto-start-reverse\"><path d=\"M1 1 L11 6 L1 11 z\" fill=\"context-stroke\"/></marker></defs><rect x=\"-1.9400000000000546\" y=\"146.3\" width=\"285.68\" height=\"69.0\" rx=\"14\" fill=\"none\" stroke=\"#d45b22\" stroke-width=\"5\" stroke-dasharray=\"12 8\"/><text x=\"28.319999999999943\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"56.83999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"79.83999999999993\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">4</text><text x=\"135.59999999999994\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"198.25999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"235.07999999999993\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"258.0799999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><line x1=\"303.73999999999995\" y1=\"177.12\" x2=\"387.73999999999995\" y2=\"177.12\" stroke=\"#16202e\" stroke-width=\"7\" stroke-linecap=\"round\" marker-end=\"url(#ah)\"/><text x=\"345.73999999999995\" y=\"238\" font-size=\"24\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"600\">yields</text><text x=\"437.99999999999994\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">C</text><text x=\"466.5199999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text><text x=\"489.5199999999999\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"545.28\" y=\"190\" font-size=\"46\" fill=\"#4d5a6e\" text-anchor=\"middle\" font-weight=\"800\">+</text><text x=\"607.9399999999999\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"644.76\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">H</text><text x=\"667.76\" y=\"200.12\" font-size=\"28\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">2</text><text x=\"691.68\" y=\"190\" font-size=\"46\" fill=\"#16202e\" text-anchor=\"middle\" font-weight=\"800\">O</text></svg>"};
+
+/* ---------- the 14 terms: definitions are verbatim from the card set ---------- */
+const TERMS=[
+ {id:'exo',term:'exothermic',sym:'Ex',grp:'heat',forms:['exothermic'],
+  def:'chemical reaction in which energy is released to the surroundings',
+  clues:['Energy moves out of the reacting system into its surroundings.','The water around the reaction gets warmer.'],
+  keys:['a chemical reaction','energy is released','to the surroundings'],
+  note:'Exo means out. Energy leaves, so the surroundings warm up.'},
+ {id:'endo',term:'endothermic',sym:'En',grp:'heat',forms:['endothermic'],
+  def:'chemical reaction in which energy is absorbed from the surroundings',
+  clues:['Energy moves into the reacting system from its surroundings.','The water around the reaction gets colder.'],
+  keys:['a chemical reaction','energy is absorbed','from the surroundings'],
+  note:'Endo means in. Energy enters, so the surroundings cool down.'},
+ {id:'cal',term:'Calorie',sym:'Cal',grp:'en',forms:['calorie','calories'],
+  def:'a measurement of chemical energy stored in food',
+  clues:['The energy unit on a food label. It is written with a capital C.','A nutrition label lists the energy in one serving using this unit.'],
+  keys:['a measurement (a unit)','of energy','stored in food'],
+  note:'A capital-C Calorie is a unit of energy, not a nutrient.'},
+ {id:'react',term:'reactants',sym:'Re',grp:'rp',forms:['reactants','reactant'],
+  def:'the starting substances in a chemical reaction',
+  clues:['In an equation, these are written on the left side of the arrow.','These are what you have before the reaction happens.'],
+  keys:['the starting substances','in a chemical reaction'],
+  note:'Reactants sit left of the arrow. They are what you start with.'},
+ {id:'prod',term:'products',sym:'Pr',grp:'rp',forms:['products','product'],
+  def:'the ending substances in a chemical reaction',
+  clues:['In an equation, these are written on the right side of the arrow.','These are what you have after the reaction happens.'],
+  keys:['the ending substances','in a chemical reaction'],
+  note:'Products sit right of the arrow. They are what you end with.'},
+ {id:'atom',term:'atom',sym:'At',grp:'am',forms:['atom','atoms'],
+  def:'the tiny pieces that all matter (all things) are made of',
+  clues:['One particle of an element, such as one helium (He) particle.','Everything around you is built from these tiny pieces.'],
+  keys:['tiny pieces','all matter is made of them'],
+  note:'One single particle, on its own.'},
+ {id:'mol',term:'molecule',sym:'Mo',grp:'am',forms:['molecule','molecules'],
+  def:'a group of atoms joined together in a particular way',
+  clues:['Two or more atoms bonded together, such as H2O or O2.','One particle of water is one of these.'],
+  keys:['a group of atoms','joined together','in a particular way'],
+  note:'Two or more atoms bonded into one group.'},
+ {id:'eq',term:'chemical equation',sym:'Eq',grp:'rxn',forms:['chemical equation','chemical equations'],
+  def:'shows the reactants on the left and the products on the right, separated by an arrow to show change',
+  clues:['It shows starting substances, an arrow, and ending substances.','It is the written way to show what changes in a reaction.'],
+  keys:['reactants on the left','products on the right','an arrow to show change'],
+  note:'The written line: formulas, an arrow, more formulas.'},
+ {id:'rxn',term:'chemical reaction',sym:'Rx',grp:'rxn',forms:['chemical reaction','chemical reactions'],
+  def:'a process in which atoms rearrange to form new substances',
+  clues:['Atoms regroup into different bonded groups, so new substances form.','The same atoms end up arranged in new ways.'],
+  keys:['a process','atoms rearrange','to form new substances'],
+  note:'The process itself, where atoms regroup into new substances.'},
+ {id:'cen',term:'chemical energy',sym:'Ce',grp:'en',forms:['chemical energy'],
+  def:'the energy stored in bonds holding atoms together',
+  clues:['Energy associated with how atoms are arranged and bonded.','Food and fuel contain this kind of energy because of how their atoms are bonded.'],
+  keys:['energy','stored in bonds','holding atoms together'],
+  note:'Energy that depends on how the atoms are arranged.'},
+ {id:'coef',term:'coefficient',sym:'Co',grp:'rxn',forms:['coefficient','coefficients'],
+  def:'the number in front of the formula and shows how many of the specific molecules are present',
+  clues:['In 2H2O, it is the 2 in front.','It is the big number written in front of a formula, not the small number below a symbol.'],
+  keys:['a number','in front of the formula','shows how many molecules'],
+  note:'The big number in front counts molecules. A small number below counts atoms.'},
+ {id:'carb',term:'carbohydrate',sym:'Cb',grp:'food',forms:['carbohydrate','carbohydrates'],
+  def:'a chemical energy storage molecule made of C, H, and O in the form of sugar',
+  clues:['Sugars and starches are examples of this food molecule.','Bread and sugar cubes are rich in this food molecule.'],
+  keys:['chemical energy storage molecule','made of C, H, and O','in the form of sugar'],
+  note:'Sugars and starches. C, H and O.'},
+ {id:'prot',term:'protein',sym:'Pn',grp:'food',forms:['protein','proteins'],
+  def:'a chemical energy storage molecule made of C, H, N, and O',
+  clues:['The class clue for this food molecule includes nitrogen (N).','Egg white is rich in this food molecule. It is built from amino acids.'],
+  keys:['chemical energy storage molecule','made of C, H, N, and O'],
+  note:'The food molecule with nitrogen. C, H, N and O.'},
+ {id:'lip',term:'lipid',sym:'Li',grp:'food',forms:['lipid','lipids'],
+  def:'a chemical energy storage molecule made of C, H, and O in the form of fat',
+  clues:['Fats and oils are examples of this food molecule.','Butter and cooking oil are rich in this food molecule.'],
+  keys:['chemical energy storage molecule','made of C, H, and O','in the form of fat'],
+  note:'Fats and oils. C, H and O.'}
+];
+const TID=Object.fromEntries(TERMS.map(t=>[t.id,t]));
+const MODEL={exo:'exothermic2',endo:'endothermic2',cal:'calorie1',react:'reactants1',prod:'products1',atom:'atom1',mol:'molecule1',eq:'chemical_equation1',rxn:'chemical_reaction1',cen:'chemical_energy1',coef:'coefficient1',carb:'carbohydrate_sugar',prot:'protein_chain',lip:'lipid_oil'};
+
+/* short contrast notes shown when a student writes a competing term, or after a repair item */
+const CONTRAST={
+ 'endo|exo':'exo means out and endo means in. Exothermic: energy goes out to the surroundings. Endothermic: energy comes in from the surroundings.',
+ 'prod|react':'Reactants are what you start with (left of the arrow). Products are what you end with (right of the arrow).',
+ 'atom|mol':'An atom is one particle. A molecule is a group of atoms bonded together.',
+ 'eq|rxn':'A chemical reaction is the process. A chemical equation is the way we write it.',
+ 'coef|eq':'A coefficient is only the number in front. The chemical equation is the whole written statement.',
+ 'coef|rxn':'A coefficient is a number in front of a formula. A chemical reaction is the process of atoms rearranging.',
+ 'cal|cen':'Chemical energy is a kind of energy. A Calorie is a unit that measures the energy in food.',
+ 'carb|lip':'Both are usually C, H, and O. Sugars and starches are carbohydrates. Fats and oils are lipids.',
+ 'carb|prot':'The class clue for protein includes nitrogen (N). Carbohydrates are C, H, and O.',
+ 'lip|prot':'The class clue for protein includes nitrogen (N). Lipids are C, H, and O.'
+};
+function contrast(a,b){return CONTRAST[[a,b].sort().join('|')]||null;}
+
+
+/* ---------- visual manifest (ids, prompts, accessible descriptions, feedback) ---------- */
+const MAN=[
+ ['exothermic1','exo','Which vocabulary word describes this energy transfer?','Energy arrows point away from the reaction system.','Energy is released to the surroundings.','typed'],
+ ['exothermic2','exo','','Energy arrows point away from the reaction system, with a caption.','Energy is released to the surroundings.','fb'],
+ ['endothermic1','endo','Which vocabulary word describes this energy transfer?','Energy arrows point toward the reaction system.','Energy is absorbed from the surroundings.','typed'],
+ ['endothermic2','endo','','Energy arrows point toward the reaction system, with a caption.','Energy is absorbed from the surroundings.','fb'],
+ ['reactants1','react','What vocabulary term names the highlighted part?','The equation 2H2 + O2 yields 2H2O. The left side is highlighted.','Reactants are the starting substances.','typed'],
+ ['reactants2','react','What vocabulary term names the highlighted part?','The equation CH4 + 2O2 yields CO2 + 2H2O. The left side is highlighted.','Reactants are the starting substances.','typed'],
+ ['products1','prod','What vocabulary term names the highlighted part?','The equation 2H2 + O2 yields 2H2O. The right side is highlighted.','Products are the substances formed.','typed'],
+ ['products2','prod','What vocabulary term names the highlighted part?','The equation CH4 + 2O2 yields CO2 + 2H2O. The right side is highlighted.','Products are the substances formed.','typed'],
+ ['chemical_equation1','eq','What vocabulary term names the highlighted part?','The equation 2H2 + O2 yields 2H2O. The whole equation is highlighted.','A chemical equation represents a chemical reaction.','typed'],
+ ['chemical_equation2','eq','What vocabulary term names the highlighted part?','The equation CH4 + 2O2 yields CO2 + 2H2O. The whole equation is highlighted.','A chemical equation represents a chemical reaction.','typed'],
+ ['coefficient1','coef','What vocabulary term names the highlighted number?','The equation 2H2 + O2 yields 2H2O. The number 2 before water is highlighted.','A coefficient gives relative quantities. Here it shows two water molecules.','typed'],
+ ['coefficient2','coef','What vocabulary term names the highlighted number?','The equation CH4 + 2O2 yields CO2 + 2H2O. The number 2 before water is highlighted.','A coefficient gives relative quantities. Here it shows two water molecules.','typed'],
+ ['atom1','atom','What is this single particle called?','One sphere labeled He.','A single atom is one particle of an element. The symbol tells which element.','typed'],
+ ['atom2','atom','What is this single particle called?','One sphere labeled O.','A single atom is one particle of an element. The symbol tells which element.','typed'],
+ ['molecule1','mol','What is this group of bonded atoms called?','A particle model of water showing bonded atoms.','A molecule is a group of atoms bonded together.','typed'],
+ ['molecule2','mol','What is this group of bonded atoms called?','A particle model of carbon dioxide showing bonded atoms.','A molecule is a group of atoms bonded together.','typed'],
+ ['chemical_reaction1','rxn','What process is shown by the atoms rearranging into different groups?','Particle models before and after. The same atoms, in different bonded groups.','A chemical reaction rearranges atoms to form new substances.','typed'],
+ ['chemical_reaction2','rxn','What process is shown by the atoms rearranging into different groups?','Particle models before and after. The same atoms, in different bonded groups.','A chemical reaction rearranges atoms to form new substances.','typed'],
+ ['chemical_energy1','cen','What kind of energy is associated with how the atoms in the starting substances are arranged and bonded?','Fuel or food plus oxygen changes into new substances, with energy transferred.','Chemical energy is associated with the arrangement of atoms and bonds. Breaking bonds takes energy and forming bonds releases it.','scaffold'],
+ ['chemical_energy2','cen','What kind of energy is associated with how the atoms in the starting substances are arranged and bonded?','Food plus oxygen changes into new substances, with energy transferred.','Chemical energy is associated with the arrangement of atoms and bonds. Breaking bonds takes energy and forming bonds releases it.','scaffold'],
+ ['calorie1','cal','What unit is used to report food energy on this label?','An illustrative nutrition label with a food energy value of 190. The unit is left out.','A food Calorie is a unit of energy equal to one kilocalorie.','typed'],
+ ['calorie2','cal','What unit is used to report food energy on this label?','An illustrative nutrition label with a food energy value of 95. The unit is left out.','A food Calorie is a unit of energy equal to one kilocalorie.','typed'],
+ ['carbohydrate1','carb','Which food-molecule word fits this clue card?','A clue card: Sugar. Common elements C, H, O.','Carbohydrates include sugars and starches. Element clues alone do not identify every nutrient.','food'],
+ ['carbohydrate2','carb','Which food-molecule word fits this clue card?','A clue card: Starch. Common elements C, H, O.','Carbohydrates include sugars and starches. Element clues alone do not identify every nutrient.','food'],
+ ['protein1','prot','Which food-molecule word fits this clue card?','A clue card: Amino acid chain. Common elements C, H, O, N.','Proteins are chains of amino acids and have many functions. Element clues alone do not identify every nutrient.','food'],
+ ['protein2','prot','Which food-molecule word fits this clue card?','A clue card: Amino acids linked. Common elements C, H, O, N.','Proteins are chains of amino acids and have many functions. Element clues alone do not identify every nutrient.','food'],
+ ['lipid1','lip','Which food-molecule word fits this clue card?','A clue card: Fat. Common elements C, H, O.','Fats and oils are examples of lipids. Element clues alone do not identify every nutrient.','food'],
+ ['lipid2','lip','Which food-molecule word fits this clue card?','A clue card: Oil. Common elements C, H, O.','Fats and oils are examples of lipids. Element clues alone do not identify every nutrient.','food'],
+ ['atom_molecule_contrast1','','','Two panels. Panel A shows one single particle. Panel B shows a bonded group.','Count bonded groups, not individual atoms.','contrast'],
+ ['atom_molecule_contrast2','','','Two panels. Panel A shows a bonded group. Panel B shows one single particle.','Count bonded groups, not individual atoms.','contrast'],
+ ['carbohydrate_sugar','carb','Which of the three food-molecule words is most directly shown by this clue?','A drawing of sugar cubes.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food'],
+ ['carbohydrate_bread','carb','Which of the three food-molecule words is most directly shown by this clue?','A drawing of a slice of bread.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food'],
+ ['protein_chain','prot','Which of the three food-molecule words is most directly shown by this clue?','A drawing of linked beads, a model of a chain.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food'],
+ ['protein_egg','prot','Which of the three food-molecule words is most directly shown by this clue?','A drawing of a fried egg.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food'],
+ ['lipid_oil','lip','Which of the three food-molecule words is most directly shown by this clue?','A drawing of a bottle of cooking oil.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food'],
+ ['lipid_butter','lip','Which of the three food-molecule words is most directly shown by this clue?','A drawing of a block of butter.','Carbohydrates include sugars and starches. Proteins are made of amino acids. Fats and oils are lipids. Foods contain more than one kind of molecule.','food']
+].map(a=>({id:a[0],term:a[1],prompt:a[2],alt:a[3],fb:a[4],kind:a[5]}));
+const MAND=Object.fromEntries(MAN.map(m=>[m.id,m]));
+const PICS=['carbohydrate_sugar','carbohydrate_bread','protein_chain','protein_egg','lipid_oil','lipid_butter'];
+
+/* ---------- Word Repair items: one misconception each (authored for this game) ---------- */
+const WR=[
+ {id:'exo:t',term:'exo',s:'A student wrote: "In an <u>endothermic</u> reaction, energy is released to the surroundings." Which word makes the sentence correct?',opts:['exo','cen','coef'],fb:'Energy released to the surroundings is exothermic.'},
+ {id:'endo:t',term:'endo',s:'A student wrote: "In an <u>exothermic</u> reaction, energy is absorbed from the surroundings." Which word makes the sentence correct?',opts:['endo','cal','prot'],fb:'Energy absorbed from the surroundings is endothermic.'},
+ {id:'react:t',term:'react',s:'A student wrote: "The <u>products</u> are the starting substances in a chemical reaction." Which word makes the sentence correct?',opts:['react','eq','atom'],fb:'The starting substances are the reactants.'},
+ {id:'prod:t',term:'prod',s:'A student wrote: "The <u>reactants</u> are the ending substances in a chemical reaction." Which word makes the sentence correct?',opts:['prod','eq','mol'],fb:'The ending substances are the products.'},
+ {id:'atom:t',term:'atom',s:'A student wrote: "A <u>molecule</u> is one of the tiny pieces that all matter is made of." Which word makes the sentence correct?',opts:['atom','coef','cal'],fb:'The tiny pieces that all matter is made of are atoms. A molecule is a group of them.'},
+ {id:'mol:t',term:'mol',s:'A student wrote: "A group of atoms joined together is called an <u>atom</u>." Which word makes the sentence correct?',opts:['mol','rxn','prod'],fb:'A group of atoms joined together is a molecule.'},
+ {id:'eq:t',term:'eq',s:'A student wrote: "A <u>chemical reaction</u> shows the reactants on the left and the products on the right, separated by an arrow." Which word makes the sentence correct?',opts:['eq','coef','cen'],fb:'The written statement with an arrow is a chemical equation. The reaction is the process itself.'},
+ {id:'rxn:t',term:'rxn',s:'A student wrote: "A <u>chemical equation</u> is a process in which atoms rearrange to form new substances." Which word makes the sentence correct?',opts:['rxn','react','atom'],fb:'The process in which atoms rearrange is a chemical reaction. The equation is how we write it.'},
+ {id:'cen:t',term:'cen',s:'A student wrote: "The energy associated with how atoms are arranged and bonded is called a <u>Calorie</u>." Which word makes the sentence correct?',opts:['cen','atom','prod'],fb:'That is chemical energy. A Calorie is a unit used to measure food energy.'},
+ {id:'cal:t',term:'cal',s:'A student wrote: "The unit on a food label that measures food energy is called <u>chemical energy</u>." Which word makes the sentence correct?',opts:['cal','atom','prod'],fb:'The unit is the Calorie. Chemical energy is a kind of energy, not a unit.'},
+ {id:'coef:t',term:'coef',s:'A student wrote: "In 2H2O, the 2 in front is called a <u>product</u>." Which word makes the sentence correct?',opts:['coef','mol','cal'],fb:'The number in front of a formula is a coefficient.'},
+ {id:'carb:t',term:'carb',s:'A student wrote: "Sugar is a type of <u>lipid</u>." Which word makes the sentence correct?',opts:['carb','prot','cal'],fb:'Sugars and starches are carbohydrates. Fats and oils are lipids.'},
+ {id:'prot:t',term:'prot',s:'A student wrote: "The food molecule with the class clue C, H, N, and O is a <u>carbohydrate</u>." Which word makes the sentence correct?',opts:['prot','lip','cal'],fb:'The class clue C, H, N, and O (with nitrogen) belongs to protein.'},
+ {id:'lip:t',term:'lip',s:'A student wrote: "Fats and oils are examples of <u>proteins</u>." Which word makes the sentence correct?',opts:['lip','carb','cal'],fb:'Fats and oils are examples of lipids.'},
+ {id:'exo:p',term:'exo',s:'A student wrote: "Exothermic reactions <u>absorb energy from</u> the surroundings." Which phrase makes the sentence correct?',ph:['release energy to the surroundings','stay exactly the same temperature the whole time','use up all of the energy in the reaction'],fb:'Exothermic means energy is released to the surroundings.'},
+ {id:'endo:p',term:'endo',s:'A student wrote: "Endothermic reactions <u>release energy to</u> the surroundings." Which phrase makes the sentence correct?',ph:['absorb energy from the surroundings','create brand new energy from nothing at all','stay exactly the same temperature the whole time'],fb:'Endothermic means energy is absorbed from the surroundings.'},
+ {id:'prod:p',term:'prod',s:'A student wrote: "Products are the substances that are <u>used up</u> in a chemical reaction." Which phrase makes the sentence correct?',ph:['formed in the reaction','left unchanged by the reaction','written on the left of the arrow'],fb:'Products are the ending substances, the new substances that form.'},
+ {id:'rxn:p',term:'rxn',s:'A student wrote: "In a chemical reaction, atoms <u>disappear</u> and new atoms appear." Which phrase makes the sentence correct?',ph:['are rearranged to form new substances','are destroyed completely to make new substances','turn into energy and then disappear'],fb:'Atoms are rearranged. They are not destroyed or created.'},
+ {id:'coef:p',term:'coef',s:'A student wrote: "The coefficient in 2H2O tells you <u>how many hydrogen atoms are in one molecule</u>." Which phrase makes the sentence correct?',ph:['how many water molecules there are','how many oxygen atoms are in one molecule','how much energy is released'],fb:'The coefficient in front shows how many molecules. The small number below H counts atoms in one molecule.'}
+];
+
+/* ---------- application items (authored for this game) ---------- */
+const EQN=['2H2 + O2 > 2H2O','CH4 + 2O2 > CO2 + 2H2O','2Mg + O2 > 2MgO','4Fe + 3O2 > 2Fe2O3','6CO2 + 6H2O > C6H12O6 + 6O2','N2 + 3H2 > 2NH3'];
+function parseEq(s){
+  const side=x=>x.trim().split(' + ').map(t=>{const m=t.match(/^(\d*)(.+)$/);return {c:m[1]?+m[1]:1,f:m[2]};});
+  const [L,R]=s.split(' > ');return {L:side(L),R:side(R)};
+}
+const EQ=EQN.map(parseEq);
+const EQW=[['hydrogen gas and oxygen gas make water',0],['methane and oxygen make carbon dioxide and water',1]];
+const THERMO=[
+ {id:'exo:1',term:'exo',a:21,b:30},{id:'exo:2',term:'exo',a:18,b:27},
+ {id:'endo:1',term:'endo',a:25,b:17},{id:'endo:2',term:'endo',a:22,b:15}
+];
+
+/* ---------- the prompt bank ---------- */
+const BANK=[];
+TERMS.forEach(t=>{
+  BANK.push({id:'d2t:def:'+t.id,term:t.id,type:'D2T',kind:'typed',cuekind:'def',prompt:'Which word matches this meaning?',cue:t.def,label:'Definition'});
+  t.clues.forEach((c,i)=>BANK.push({id:'d2t:c'+i+':'+t.id,term:t.id,type:'D2T',kind:'typed',cuekind:'clue',prompt:'Which vocabulary word fits this clue?',cue:c,label:'Clue'}));
+});
+MAN.forEach(m=>{
+  if(m.kind==='typed'||m.kind==='scaffold')BANK.push({id:'v2t:'+m.id,term:m.term,type:'V2T',kind:'typed',vis:m.id,scaffold:m.kind==='scaffold',prompt:m.prompt,vk:m.kind});
+  else if(m.kind==='food')BANK.push({id:'v2t:'+m.id,term:m.term,type:'V2T',kind:'choice',vk:'food',vis:m.id,scaffold:true,prompt:m.prompt});
+});
+['exo','endo'].forEach(t=>BANK.push({id:'t2v:heat:'+t,term:t,type:'T2V',kind:'choice',vk:'heat',why:t}));
+[1,2].forEach(n=>['react','prod','eq','coef'].forEach(t=>BANK.push({id:'t2v:eq'+n+':'+t,term:t,type:'T2V',kind:'choice',vk:'eq',set:n,why:t})));
+[1,2].forEach(n=>['atom','mol'].forEach(t=>BANK.push({id:'t2v:am'+n+':'+t,term:t,type:'T2V',kind:'choice',vk:'am',set:n,why:t})));
+['carb','prot','lip'].forEach(t=>BANK.push({id:'t2v:food:'+t,term:t,type:'T2V',kind:'choice',vk:'food'}));
+WR.forEach(w=>BANK.push({id:'wr:'+w.id,term:w.term,type:'WR',kind:'choice',w}));
+EQ.forEach((e,i)=>{
+  BANK.push({id:'app:tap:react:'+i,term:'react',type:'APP',kind:'tap',mode:'side',want:'L',eqi:i,prompt:'Tap the <b>reactants</b>.'});
+  BANK.push({id:'app:tap:prod:'+i,term:'prod',type:'APP',kind:'tap',mode:'side',want:'R',eqi:i,prompt:'Tap the <b>products</b>.'});
+  BANK.push({id:'app:tap:coef:'+i,term:'coef',type:'APP',kind:'tap',mode:'coef',eqi:i,prompt:'Tap the <b>coefficient</b> in front of '});
+});
+EQW.forEach(w=>BANK.push({id:'app:eqpick:'+w[1],term:'eq',type:'APP',kind:'choice',vk:'eqpick',eqi:w[1],wd:w[0]}));
+THERMO.forEach(h=>BANK.push({id:'app:thermo:'+h.id,term:h.term,type:'APP',kind:'typed',vk:'thermo',th:h,prompt:'Which vocabulary word describes this reaction?',why:'thermo'}));
+
+
+/* ---------- pictures per term ---------- */
+const MPIC={};TERMS.forEach(t=>MPIC[t.id]=[]);
+MAN.forEach(m=>{if(m.term&&m.kind!=='contrast'&&m.kind!=='fb')MPIC[m.term].push(m.id);});
+
+/* ---------- round 1 (one picture, two words) and round 2 (four words) ---------- */
+MAN.forEach(m=>{if(m.term&&m.kind!=='contrast'&&m.kind!=='fb')
+  BANK.push({id:'m2:'+m.id,term:m.term,type:'M2',kind:'choice',vk:'m2',vis:m.id});});
+TERMS.forEach(t=>{
+  BANK.push({id:'pk:def:'+t.id,term:t.id,type:'PK',kind:'choice',vk:'pkdef',cuekind:'def',cue:t.def,label:'Definition'});
+  t.clues.forEach((c,i)=>BANK.push({id:'pk:c'+i+':'+t.id,term:t.id,type:'PK',kind:'choice',vk:'pkdef',cuekind:'clue',cue:c,label:'Clue'}));
+});
+MAN.forEach(m=>{if(m.term&&(m.kind==='typed'||m.kind==='scaffold'))
+  BANK.push({id:'pk:'+m.id,term:m.term,type:'PK',kind:'choice',vk:'pkpic',vis:m.id});});
+const BYID=Object.fromEntries(BANK.map(b=>[b.id,b]));
+const GROUP_ORDER=['heat','rp','am','rxn','en','food'];
+
+/* ---------- five rounds, every word in each, easy to hard ---------- */
+const ROUNDS=[
+ {id:'match',name:'Match',           sub:'One picture, two words',      col:'#2f6fed'},
+ {id:'pick', name:'Pick',            sub:'Four words',                  col:'#7b4fd6'},
+ {id:'help', name:'Type it with help',sub:'First letter showing',       col:'#d48b22'},
+ {id:'type', name:'Type it',         sub:'No help',                     col:'#d45b22'},
+ {id:'use',  name:'Use it',          sub:'Fix it, tap it, read it',     col:'#1d7f55'}
+];
+const RANKS=[[0,'Rookie'],[4,'Lab Assistant'],[9,'Junior Chemist'],[14,'Reaction Analyst'],[20,'Senior Chemist'],[26,'Chief Chemist']];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=s=>esc(s).replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+function shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function dist(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[m][n];}
+const norm=s=>String(s).toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim().replace(/^(a|an|the) /,'');
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function svgFor(id){return VIS[id]||'';}
+function visHTML(id,opt){opt=opt||{};const m=MAND[id];
+  return '<div class="vis'+(opt.cls?' '+opt.cls:'')+'" role="img" aria-label="'+esc(m?m.alt:'')+'" data-vis="'+id+'">'+svgFor(id)+'</div>';}
+function openVis(id){
+  const m=MAND[id];
+  const o=document.createElement('div');o.className='zoom';o.setAttribute('role','dialog');o.setAttribute('aria-label',m?m.alt:'Picture');
+  o.innerHTML='<div class="zb">'+svgFor(id)+'</div><button class="go">Close</button>';
+  o.onclick=()=>o.remove();document.body.appendChild(o);o.querySelector('button').focus();
+}
+document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('[data-vis]');if(v)openVis(v.dataset.vis);});
+
+/* ---------- confetti ---------- */
+function burst(n){
+  if(RM())return;
+  const cv=document.getElementById('fx');if(!cv)return;
+  const cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const cols=['#ffd23f','#2f6fed','#d45b22','#1d7f55','#7b4fd6'];
+  const ps=Array.from({length:n},()=>({x:innerWidth/2+(Math.random()-.5)*220,y:innerHeight*.34,
+    vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+4,
+    c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6}));
+  let f=0;
+  (function step(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.42;p.vx*=.995;p.a+=.16;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;
+      cx.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);cx.restore();});
+    if(++f<110)requestAnimationFrame(step);else cx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- how far along a student is, counted in questions answered ----------
+   No calendar anywhere. A word comes back after a set number of other
+   questions have gone by, so it works the same whether a student plays
+   every day or once a week. */
+const steps=()=>DB().steps|0;
+const GAP=[12,30,70,150];
+function gapText(n){return n<=0?'ready now':'in '+n+' more question'+(n===1?'':'s');}
+
+/* ---------- saved progress ---------- */
+const KEY='lewisvocab_v5';
+let STORE_OK=true;
+function fresh(){return {v:5,t:{},r:0,steps:0,best:0,arcBest:0,total:0,rank:0,name:'',hintN:0};}
+function load(){
+  try{localStorage.setItem(KEY+'_t','1');localStorage.removeItem(KEY+'_t');}catch(e){STORE_OK=false;return fresh();}
+  try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===5&&o.t&&typeof o.t==='object')return Object.assign(fresh(),o);}}catch(e){}
+  return fresh();
+}
+let REAL=load();
+const DB=()=>REAL;
+function save(){if(!STORE_OK)return;try{localStorage.setItem(KEY,JSON.stringify(REAL));}catch(e){STORE_OK=false;}}
+function newE(){return {att:0,ok:0,miss:0,indep:0,deliv:0,stage:0,due:null,lastCold:null,last:0,needs:false,recent:[]};}
+function E(id){return DB().t[id]||newE();}
+function Ew(id){const t=DB().t;return t[id]||(t[id]=newE());}
+function status(id){
+  const e=E(id),s=steps();
+  if(e.att===0)return 'new';
+  if(e.needs)return 'needs';
+  if(e.lastCold!=null&&e.due!=null&&s>=e.due)return 'ready';
+  if(e.deliv>=1)return 'demo';
+  if(e.indep>0)return 'typed';
+  return 'practiced';
+}
+const who=()=>(DB().name||'').trim();
+const sayName=(pre,post)=>who()?(pre||'')+who()+(post===undefined?'':post):'';
+const STNAME={new:'Not started',practiced:'Started',typed:'Typed with no help',ready:'Ready for a check',demo:'Recalled after a gap',needs:'Needs another look'};
+/* rank is earned by learning, not by time spent: one point per word typed
+   with no help, one more for each word recalled after a gap. Max 28. */
+function masteryPts(){
+  let n=0;TERMS.forEach(t=>{const e=E(t.id);if(e.indep>0)n++;if(e.deliv>0)n++;});return n;
+}
+function rankOf(p){let r=0;RANKS.forEach((x,i)=>{if(p>=x[0])r=i;});return r;}
+function rankName(p){return RANKS[rankOf(p)][1];}
+function nextRank(p){const i=rankOf(p);return i+1<RANKS.length?RANKS[i+1]:null;}
+
+/* ---------- typed answer matching ---------- */
+function matchTyped(raw,target){
+  const n=norm(raw);if(!n)return {k:'blank'};
+  for(const t of TERMS){if(t.forms.includes(n))return t.id===target?{k:'exact'}:{k:'competitor',term:t.id};}
+  const words=TID[target].term.toLowerCase().split(' ');
+  if(words.length>1&&words.includes(n))return {k:'incomplete'};
+  const near={};
+  for(const t of TERMS)for(const f of t.forms){if(f.length<5)continue;if(dist(n,f)===1)near[t.id]=f;}
+  const ids=Object.keys(near);
+  if(ids.length>1)return {k:'ambiguous'};
+  if(ids.length===1)return ids[0]===target?{k:'typo',f:near[ids[0]]}:{k:'competitor',term:ids[0],typo:true};
+  return {k:'wrong'};
+}
+
+/* ======================= choosing what to ask ======================= */
+function partners(tid){return Object.keys(CONTRAST).filter(k=>k.split('|').includes(tid)).map(k=>k.split('|').find(x=>x!==tid));}
+function optionsFor(tid,n){
+  const out=[];const add=a=>a.forEach(x=>{if(x!==tid&&out.indexOf(x)<0&&out.length<n)out.push(x);});
+  add(shuf(partners(tid)));
+  add(shuf(TERMS.filter(t=>t.grp===TID[tid].grp).map(t=>t.id)));
+  add(shuf(TERMS.map(t=>t.id)));
+  return out.slice(0,n);
+}
+function poolFor(rid,tid){
+  if(rid==='match')return BANK.filter(s=>s.type==='M2'&&s.term===tid);
+  if(rid==='pick')return BANK.filter(s=>s.type==='PK'&&s.term===tid);
+  if(rid==='help')return BANK.filter(s=>s.term===tid&&(s.type==='D2T'||(s.type==='V2T'&&s.kind==='typed')));
+  if(rid==='type')return BANK.filter(s=>s.term===tid&&(s.type==='D2T'||(s.type==='V2T'&&s.kind==='typed'&&!s.scaffold)));
+  if(rid==='use')return BANK.filter(s=>s.term===tid&&(s.type==='WR'||s.type==='APP'));
+  if(rid==='arcade')return BANK.filter(s=>s.term===tid&&(s.type==='M2'||s.type==='PK'));
+  return [];
+}
+function chooseSpec(rid,tid){
+  const pool=poolFor(rid,tid);if(!pool.length)return null;
+  const seen=E(tid).recent||[];
+  const unseen=pool.filter(s=>seen.indexOf(s.id)<0);
+  return pick(unseen.length?unseen:pool);
+}
+function interleave(terms){
+  const g={};terms.forEach(t=>(g[t.grp]=g[t.grp]||[]).push(t));
+  Object.keys(g).forEach(k=>g[k]=shuf(g[k]));
+  const keys=shuf(GROUP_ORDER.filter(k=>g[k]));const out=[];
+  while(out.length<terms.length){keys.forEach(k=>{if(g[k]&&g[k].length)out.push(g[k].shift());});}
+  return out;
+}
+function dueTerms(){return TERMS.filter(t=>{const s=status(t.id);return s==='ready'||s==='needs';}).map(t=>t.id);}
+
+/* ======================= a practice round ======================= */
+let M=null,CUR=null,A=null;
+function roundLabel(){
+  if(!M)return '';
+  if(M.recall)return 'Recall check';
+  return ROUNDS[M.ri].name;
+}
+function startRound(force){
+  const r=(force==null?(DB().r|0):force);
+  if(r<ROUNDS.length){
+    M={rid:ROUNDS[r].id,ri:r,recall:false,col:ROUNDS[r].col,
+       queue:interleave(TERMS.slice()).map(t=>({tid:t.id,retry:0})),i:0,
+       score:0,streak:0,best:0,first:0,done:0,missed:{}};
+  }else{
+    let ids=dueTerms();
+    if(ids.length<6){
+      const rest=TERMS.map(t=>t.id).filter(x=>ids.indexOf(x)<0).sort((a,b)=>(E(a).last||0)-(E(b).last||0));
+      ids=ids.concat(rest.slice(0,8-ids.length));
+    }
+    M={rid:'type',ri:ROUNDS.length,recall:true,col:'#1d7f55',
+       queue:interleave(ids.map(id=>TID[id])).map(t=>({tid:t.id,retry:0})),i:0,
+       score:0,streak:0,best:0,first:0,done:0,missed:{}};
+  }
+  navTo('prompt');nextPrompt();
+}
+function nextPrompt(){
+  if(M.i>=M.queue.length){finishRound();return;}
+  const slot=M.queue[M.i],tid=slot.tid;
+  const spec=chooseSpec(M.rid,tid)||chooseSpec('pick',tid);
+  CUR={slot,spec,tid,scaf:(M.rid==='help'),done:false,hint:0,bank:false,nudged:false,fixed:0,opts:null,ansv:null};
+  renderPrompt();
+}
+function requeue(tid){
+  const slot=M.queue[M.i];if(slot.retry>=1)return;
+  const at=Math.min(M.queue.length,M.i+3+Math.floor(Math.random()*3));
+  M.queue.splice(at,0,{tid,retry:slot.retry+1});
+}
+
+/* ======================= recording ======================= */
+function schedCold(e){
+  const s=steps();
+  if(e.lastCold!=null&&e.due!=null&&s>=e.due){e.deliv++;e.stage=Math.min(e.stage+1,GAP.length-1);}
+  else if(e.lastCold==null){e.stage=0;}
+  e.lastCold=s;e.due=s+GAP[e.stage];e.needs=false;
+}
+function record(r,tid,specId,arcade){
+  DB().steps=steps()+1;
+  const e=Ew(tid);
+  e.att++;e.last=steps();
+  e.recent=(e.recent||[]).concat(specId).slice(-6);
+  if(r==='miss'){
+    e.miss++;e.needs=true;
+    /* a miss always shortens the gap, whatever the schedule said. A miss
+       under the arcade clock flags the word but does not shorten it. */
+    if(!arcade)e.stage=Math.max(0,e.stage-1);
+    e.due=steps();
+  }else{
+    e.ok++;
+    /* a timed arcade pick never counts toward the schedule: it is
+       recognition under pressure, so only its misses carry weight */
+    if(r==='indep'&&!arcade){e.indep++;schedCold(e);}
+    else if(e.needs&&!arcade&&r!=='recog')e.needs=false;
+  }
+  save();
+}
+
+/* ======================= chrome ======================= */
+const S={stage:'home'};
+function navTo(st){S.stage=st;window.scrollTo({top:0});}
+function render(h){app.innerHTML=h;bindTop();}
+function topbar(bare){
+  const p=masteryPts();
+  return '<div class="topbar'+(bare?' bare':'')+'">'+
+    '<button class="lg" id="tLogo"><span class="bk" aria-hidden="true">&#9879;</span>Vocab Builder</button>'+
+    '<span class="sp"></span>'+
+    '<span class="rankchip" title="Rank comes from words you have typed with no help and words you have recalled after a gap">'+
+      '<i>'+p+'</i>'+esc(rankName(p))+'</span>'+
+    '<button class="tbtn" id="tToc">Contents</button></div>';
+}
+function bindTop(){
+  const l=$('#tLogo'),t=$('#tToc');
+  if(l)l.onclick=()=>leaveTo(home);
+  if(t)t.onclick=()=>leaveTo(contents,true);
+}
+function ask(msg,yes,yesLabel){
+  const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML='<div class="card"><h3>'+esc(msg)+'</h3>'+
+    '<div class="actions"><button class="go" id="ay">'+esc(yesLabel||'Leave')+'</button>'+
+    '<button class="btn-s" id="an">Keep playing</button></div></div>';
+  const close=()=>{m.remove();document.removeEventListener('keydown',kd);};
+  const kd=e=>{if(e.key==='Escape')close();};
+  document.addEventListener('keydown',kd);
+  m.onclick=e=>{if(e.target===m)close();};
+  document.body.appendChild(m);
+  m.querySelector('#ay').onclick=()=>{close();yes();};
+  m.querySelector('#an').onclick=close;
+  m.querySelector('#an').focus();
+}
+function leaveTo(fn,keep){
+  if(S.stage==='prompt'||S.stage==='arcade'){
+    if(keep){fn();return;}
+    ask('Leave this round? Everything you have answered is saved.',()=>{
+      if(S.stage==='arcade'){stopArc();home();}else{finishRound(true);}
+    });
+    return;
+  }
+  fn();
+}
+function contents(){
+  const r=DB().r|0,due=dueTerms().length;
+  const rows=ROUNDS.map((x,i)=>['Round '+(i+1)+': '+x.name,x.sub+(i<r?' \u00b7 done':''),()=>startRound(i)]);
+  const m=document.createElement('div');m.className='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+  m.innerHTML='<div class="card"><h3>Contents</h3>'+
+    '<p class="hint" style="margin:4px 0 12px">Jump to any part. Everything you have earned is kept.</p>'+
+    '<div class="tg"><div class="mono tgh">Rounds</div>'+
+      rows.map((x,i)=>'<button class="tl" data-i="'+i+'">'+esc(x[0])+'<small>'+esc(x[1])+'</small></button>').join('')+'</div>'+
+    '<div class="tg"><div class="mono tgh">Then</div>'+
+      '<button class="tl" data-a="1">Arcade<small>3 lives, a clock, and a combo meter</small></button>'+
+      '<button class="tl" data-c="1">Recall check<small>'+(due?due+(due===1?' word is':' words are')+' ready':'Mixed check on what you have done')+'</small></button>'+
+      '<button class="tl" data-p="1">My words<small>All 14 and where each one stands</small></button></div>'+
+    '<div class="actions"><button class="btn-s" id="gx">Close</button></div></div>';
+  const close=()=>{m.remove();document.removeEventListener('keydown',kd);};
+  const kd=e=>{if(e.key==='Escape')close();};
+  document.addEventListener('keydown',kd);
+  m.onclick=e=>{if(e.target===m)close();};
+  document.body.appendChild(m);
+  m.querySelector('#gx').onclick=close;
+  const go=fn=>{close();stopArc();fn();};
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>go(()=>startRound(+b.dataset.i)));
+  m.querySelector('[data-a]').onclick=()=>go(arcadeIntro);
+  m.querySelector('[data-c]').onclick=()=>go(()=>startRound(ROUNDS.length));
+  m.querySelector('[data-p]').onclick=()=>go(words);
+  m.querySelector('.tl').focus();
+}
+
+/* ======================= prompt screens ======================= */
+function pct(){return Math.max(0,Math.min(100,Math.round(100*M.done/Math.max(1,M.queue.length))));}
+function hud(){
+  return '<div class="hudbar" style="--accent:'+M.col+'">'+
+   '<button class="exitb" id="leave">Exit</button>'+
+   '<span class="rnd">'+esc(roundLabel())+(M.recall?'':' <span class="of">'+(M.ri+1)+' of 5</span>')+'</span>'+
+   '<div class="pbar" role="progressbar" aria-valuenow="'+pct()+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct()+'%"></i></div>'+
+   '<span class="sc" id="sc">'+M.score+'</span>'+
+   '<span class="stk'+(M.streak>1?' on':'')+'" id="stk">'+(M.streak>1?M.streak+' in a row':'&nbsp;')+'</span></div>';
+}
+function optButtons(items,cls){
+  return '<div class="opts'+(cls?' '+cls:'')+'" role="group" aria-label="Answer choices">'+
+    items.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+o+'</span><span class="mk"></span></button>').join('')+'</div>';
+}
+const GRPNAME={heat:'one of the two words about which way energy moves',
+  rp:'one of the two words for the parts of an equation',
+  am:'one of the words for particles',
+  rxn:'one of the words about reactions and how we write them',
+  en:'one of the words about energy',
+  food:'one of the three food molecules'};
+function hintFor(spec){
+  const t=TID[spec.term],out=[];
+  out.push(patternHTML(spec.term));
+  if(GRPNAME[t.grp])out.push('<p class="bnote">It is '+esc(GRPNAME[t.grp])+'.</p>');
+  const unused=t.clues.filter(c=>c!==spec.cue);
+  if(unused.length)out.push('<p class="bnote">Another clue: '+esc(pick(unused))+'</p>');
+  const pr=partners(spec.term);
+  if(pr.length)out.push('<p class="bnote">It is <b>not</b> '+esc(TID[pick(pr)].term)+'.</p>');
+  const w=t.term.toLowerCase();
+  if(w.indexOf(' ')>0)out.push('<p class="bnote">Two words, starting with <b>'+esc(t.term.split(' ').map(x=>x[0]).join(' and '))+'</b>.</p>');
+  else out.push('<p class="bnote">Starts with <b>'+esc(t.term[0].toUpperCase())+'</b>, ends with <b>'+esc(w.slice(-1))+'</b>, '+w.length+' letters.</p>');
+  const n=DB().hintN|0;DB().hintN=n+1;save();
+  return out[n%out.length];
+}
+function patternHTML(tid){
+  const t=TID[tid].term;
+  const pat=t.split(' ').map(w=>w[0]+' '+'_ '.repeat(w.length-1)).join('   ').trim();
+  return '<p class="bnote"><span class="hintline">'+esc(pat)+'</span> '+t.replace(/ /g,'').length+' letters'+(t.indexOf(' ')>=0?', 2 words':'')+'</p>';
+}
+function renderPrompt(){
+  const spec=CUR.spec;let body='';
+  if(spec.kind==='typed'){
+    let cue='';
+    if(spec.type==='D2T')cue='<div class="cue"><small>'+esc(spec.label)+'</small>'+fm(spec.cue)+'</div>';
+    else if(spec.vk==='thermo')cue='<div class="thermo"><div><small>Before</small>'+spec.th.a+'&deg;C</div><span aria-hidden="true">&rarr;</span><div><small>After</small>'+spec.th.b+'&deg;C</div></div><p class="hint">A thermometer sits in the water around a reaction.</p>';
+    else cue=visHTML(spec.vis);
+    body='<h2 class="stem">'+fm(spec.prompt)+'</h2>'+cue+
+      '<div class="ans"><input id="inp" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Type the word" aria-label="Type the vocabulary word"><button class="go" id="chk">Check</button></div>'+
+      '<div class="hrow">'+(CUR.scaf?'':'<button class="btn-s sm" id="hintB">Hint</button><button class="btn-s sm" id="bankB">Word bank</button>')+'<button class="btn-s sm" id="idk">Skip</button></div>'+
+      '<div id="hl" aria-live="polite">'+(CUR.scaf?patternHTML(spec.term):'')+'</div><div id="bk"></div>';
+  }else if(spec.kind==='choice')body=renderChoice();
+  else if(spec.kind==='tap')body=renderTap();
+  render(topbar()+'<section class="card q">'+hud()+body+'<div id="fb" class="fb" role="status" aria-live="polite" hidden></div></section>');
+  bindPrompt();
+}
+function renderChoice(){
+  const spec=CUR.spec,t=TID[spec.term];
+  if(spec.type==='M2'){
+    const opts=shuf([spec.term,optionsFor(spec.term,1)[0]]).map(id=>({v:id,h:esc(TID[id].term)}));
+    CUR.opts=opts;CUR.ansv=spec.term;
+    return '<h2 class="stem">Which word goes with this picture?</h2>'+visHTML(spec.vis)+optButtons(opts.map(o=>o.h),'two');
+  }
+  if(spec.type==='PK'){
+    const opts=shuf([spec.term].concat(optionsFor(spec.term,3))).map(id=>({v:id,h:esc(TID[id].term)}));
+    CUR.opts=opts;CUR.ansv=spec.term;
+    const top=spec.vk==='pkdef'
+      ? '<h2 class="stem">Which word matches this?</h2><div class="cue"><small>'+esc(spec.label)+'</small>'+fm(spec.cue)+'</div>'
+      : '<h2 class="stem">'+esc(MAND[spec.vis].prompt)+'</h2>'+visHTML(spec.vis);
+    return top+optButtons(opts.map(o=>o.h),'two');
+  }
+  if(spec.type==='WR'){
+    const w=spec.w;let opts,ans;
+    if(w.opts){opts=shuf(w.opts).map(id=>({v:id,h:esc(TID[id].term)}));ans=w.term;}
+    else{opts=shuf(w.ph).map(p=>({v:p,h:esc(p)}));ans=w.ph[0];}
+    CUR.opts=opts;CUR.ansv=ans;
+    return '<h2 class="stem">Fix the mistake</h2><div class="wrs">'+fm(w.s).replace(/&lt;(\/?u)&gt;/g,'<$1>')+'</div>'+optButtons(opts.map(o=>o.h));
+  }
+  if(spec.vk==='food'&&spec.type==='V2T'){
+    const opts=shuf(['carb','prot','lip']).map(id=>({v:id,h:esc(TID[id].term)}));
+    CUR.opts=opts;CUR.ansv=spec.term;
+    return '<h2 class="stem">'+esc(spec.prompt)+'</h2>'+visHTML(spec.vis)+optButtons(opts.map(o=>o.h),'two');
+  }
+  if(spec.vk==='eqpick'){
+    const sym=EQN[spec.eqi].replace(' > ',' &rarr; ');
+    const lines=shuf([{v:'w',h:esc(spec.wd)},{v:'s',h:fm(sym)}]);CUR.opts=lines;CUR.ansv='s';
+    return '<h2 class="stem">Which line is a <b>chemical equation</b>?</h2><div class="opts" role="group">'+
+      lines.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span style="font-family:var(--mono);font-size:1.1em">'+o.h+'</span><span class="mk"></span></button>').join('')+'</div>';
+  }
+  if(spec.vk==='heat'){
+    const ids=shuf(['exothermic1','endothermic1']);
+    CUR.opts=ids.map(id=>({v:id}));CUR.ansv=spec.term==='exo'?'exothermic1':'endothermic1';
+    return '<h2 class="stem">Which picture shows an <u>'+esc(t.term)+'</u> reaction?</h2><div class="vopts">'+
+      ids.map((id,i)=>'<button class="vopt" data-i="'+i+'"><span class="k mono">'+(i+1)+'</span>'+visHTML(id,{cls:'thumb'})+'</button>').join('')+'</div>';
+  }
+  if(spec.vk==='eq'){
+    const n=spec.set,map={react:'reactants',prod:'products',eq:'chemical_equation',coef:'coefficient'};
+    const others=shuf(['react','prod','eq','coef'].filter(x=>x!==spec.term)).slice(0,2);
+    const ids=shuf([spec.term].concat(others)).map(x=>map[x]+n);
+    CUR.opts=ids.map(id=>({v:id}));CUR.ansv=map[spec.term]+n;
+    const what={react:'the <u>reactants</u>',prod:'the <u>products</u>',eq:'the whole <u>chemical equation</u>',coef:'the <u>coefficient</u>'}[spec.term];
+    return '<h2 class="stem">Which picture highlights '+what+'?</h2><div class="vopts">'+
+      ids.map((id,i)=>'<button class="vopt" data-i="'+i+'"><span class="k mono">'+(i+1)+'</span>'+visHTML(id,{cls:'thumb'})+'</button>').join('')+'</div>';
+  }
+  if(spec.vk==='am'){
+    const n=spec.set;
+    CUR.opts=[{v:'A'},{v:'B'}];CUR.ansv={1:{atom:'A',mol:'B'},2:{atom:'B',mol:'A'}}[n][spec.term];
+    return '<h2 class="stem">Which panel shows one <u>'+esc(t.term)+'</u>?</h2>'+visHTML('atom_molecule_contrast'+n)+optButtons(['Panel A','Panel B'],'two');
+  }
+  if(spec.vk==='food'){
+    const ex={carb:['carbohydrate_sugar','carbohydrate_bread'],prot:['protein_chain','protein_egg'],lip:['lipid_oil','lipid_butter']};
+    const others=['carb','prot','lip'].filter(x=>x!==spec.term);
+    const ids=shuf([pick(ex[spec.term]),pick(ex[others[0]]),pick(ex[others[1]])]);
+    CUR.opts=ids.map(id=>({v:id}));CUR.ansv=ids.filter(id=>ex[spec.term].indexOf(id)>=0)[0];
+    return '<h2 class="stem">Which clue goes with <u>'+esc(t.term)+'</u>?</h2><div class="vopts">'+
+      ids.map((id,i)=>'<button class="vopt" data-i="'+i+'"><span class="k mono">'+(i+1)+'</span>'+visHTML(id,{cls:'thumb'})+'</button>').join('')+'</div>';
+  }
+  return '';
+}
+function renderTap(){
+  const spec=CUR.spec,e=EQ[spec.eqi];
+  if(spec.mode==='side'){
+    const sideH=a=>a.map(x=>(x.c>1?x.c:'')+x.f.replace(/(\d+)/g,'<sub>$1</sub>')).join(' + ');
+    CUR.ansv=spec.want;
+    return '<h2 class="stem">'+spec.prompt+'</h2><div class="eqrow" role="group" aria-label="A chemical equation">'+
+      '<button class="side" data-v="L" aria-label="left side: '+esc(e.L.map(x=>(x.c>1?x.c:'')+x.f).join(' plus '))+'">'+sideH(e.L)+'</button>'+
+      '<button class="arrow" data-v="A" aria-label="the arrow">&rarr;</button>'+
+      '<button class="side" data-v="R" aria-label="right side: '+esc(e.R.map(x=>(x.c>1?x.c:'')+x.f).join(' plus '))+'">'+sideH(e.R)+'</button></div>';
+  }
+  const tgt=e.R.concat(e.L).filter(x=>x.c>1)[0];
+  const tokF=x=>{
+    const c=x.c>1?'<button class="tk" data-v="c:'+x.f+'" aria-label="the number '+x.c+' in front of '+esc(x.f)+'">'+x.c+'</button>':'';
+    const f=x.f.replace(/(\d+)|([A-Za-z]+)/g,(m,d,l)=>d?'<button class="tk sub" data-v="s" aria-label="the small number '+d+' below a symbol">'+d+'</button>':'<span class="plain">'+l+'</span>');
+    return '<span class="tm">'+c+f+'</span>';
+  };
+  const row=e.L.map(tokF).join('<span class="plain">+</span>')+'<span class="plain" aria-hidden="true">&rarr;</span>'+e.R.map(tokF).join('<span class="plain">+</span>');
+  CUR.ansv='c:'+tgt.f;
+  return '<h2 class="stem">'+spec.prompt+fm(tgt.f)+'.</h2><div class="eqrow" role="group" aria-label="A chemical equation">'+row+'</div><p class="hint">Tap one number.</p>';
+}
+function bindPrompt(){
+  const spec=CUR.spec;
+  $('#leave').onclick=()=>leaveTo(home);
+  const idk=$('#idk');if(idk)idk.onclick=()=>answerMiss();
+  if(spec.kind==='typed'){
+    const inp=$('#inp');inp.focus();
+    $('#chk').onclick=submitTyped;
+    inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();submitTyped();}};
+    const hb=$('#hintB');if(hb)hb.onclick=()=>{CUR.hint=1;$('#hl').innerHTML=hintFor(spec);hb.disabled=true;inp.focus();};
+    const bb=$('#bankB');if(bb)bb.onclick=()=>{
+      CUR.bank=true;bb.disabled=true;
+      const ids=shuf([spec.term].concat(optionsFor(spec.term,5)));
+      $('#bk').innerHTML='<div class="bank opts two">'+ids.map((id,i)=>'<button class="opt" data-b="'+id+'"><span class="k">'+(i+1)+'</span><span>'+esc(TID[id].term)+'</span></button>').join('')+'</div>';
+      $$('#bk .opt').forEach(b=>b.onclick=()=>submitBank(b.dataset.b));
+    };
+  }else if(spec.kind==='choice'){
+    $$('.opt[data-i],.vopt[data-i]').forEach(b=>b.onclick=()=>submitChoice(+b.dataset.i));
+  }else if(spec.kind==='tap'){
+    $$('.eqrow [data-v]').forEach(b=>b.onclick=()=>submitTap(b));
+  }
+}
+document.addEventListener('keydown',ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  if(ev.defaultPrevented)return;
+  if(document.querySelector('.modal,.zoom'))return;
+  const tag=(ev.target.tagName||'').toLowerCase();
+  if(S.stage==='prompt'&&CUR){
+    if(CUR.done){if(ev.key==='Enter'||ev.key===' '){const n=$('#nx');if(n){ev.preventDefault();n.click();}}return;}
+    if(tag==='input'||tag==='textarea')return;
+    if(ev.key>='1'&&ev.key<='9'){const i=+ev.key-1;
+      const bb=$$('#bk .opt');if(bb.length&&bb[i]){ev.preventDefault();bb[i].click();return;}
+      const b=$$('.opt[data-i],.vopt[data-i]')[i];if(b){ev.preventDefault();b.click();}}
+  }else if(S.stage==='arcade'&&A&&!A.done){
+    if(ev.key>='1'&&ev.key<='9'){const b=$$('.opt[data-i]')[+ev.key-1];if(b){ev.preventDefault();b.click();}}
+  }
+});
+
+/* ---------- answering ---------- */
+function submitTyped(){
+  if(CUR.done)return;
+  const spec=CUR.spec,m=matchTyped($('#inp').value,spec.term);
+  if(m.k==='blank'){$('#inp').focus();return;}
+  if(m.k==='ambiguous'&&!CUR.nudged){CUR.nudged=true;$('#hl').innerHTML='<p class="bnote">Check the spelling. That is close to two different words.</p>';$('#inp').select();return;}
+  if(m.k==='incomplete'&&!CUR.nudged){CUR.nudged=true;$('#hl').innerHTML='<p class="bnote">This term is two words. Type both.</p>';$('#inp').select();return;}
+  if(m.k==='typo'&&!CUR.fixed){
+    /* one letter out is not a pass in a spelling game: show it and make them type it */
+    CUR.fixed=1;
+    $('#hl').innerHTML='<p class="bnote">So close. It is spelled <b>'+esc(m.f)+'</b>. Type it again.</p>';
+    $('#inp').value='';$('#inp').focus();return;
+  }
+  let res,err=null;
+  if(m.k==='exact'||m.k==='typo')res=(CUR.hint||CUR.bank||spec.scaffold||CUR.scaf||CUR.fixed)?'assist':'indep';
+  else{res='miss';err=m.k==='competitor'?'competitor:'+m.term:'wrong';}
+  finishAnswer({res,match:m,err});
+}
+function submitBank(id){
+  if(CUR.done)return;
+  $$('#bk .opt').forEach(b=>{b.disabled=true;if(b.dataset.b===id)b.classList.add(id===CUR.spec.term?'ok':'no');});
+  finishAnswer({res:id===CUR.spec.term?'assist':'miss',err:id===CUR.spec.term?null:'competitor:'+id});
+}
+function markChoice(i){
+  $$('.opt[data-i],.vopt[data-i]').forEach((b,j)=>{b.disabled=true;const oo=CUR.opts[j];
+    if(oo.v===CUR.ansv)b.classList.add('ok');else if(j===i)b.classList.add('no');
+    const mk=b.querySelector('.mk');if(mk){if(oo.v===CUR.ansv)mk.textContent='\u2713';else if(j===i)mk.textContent='\u2717';}});
+}
+function submitChoice(i){
+  if(CUR.done)return;
+  const o=CUR.opts[i],ok=o.v===CUR.ansv;markChoice(i);
+  const wordPick=(CUR.spec.type==='PK'||CUR.spec.type==='M2'||(CUR.spec.type==='V2T'&&CUR.spec.vk==='food')||(CUR.spec.type==='WR'&&CUR.spec.w.opts));
+  finishAnswer({res:ok?'recog':'miss',err:ok?null:(wordPick?'competitor:'+o.v:'wrong')});
+}
+function submitTap(b){
+  if(CUR.done)return;
+  const v=b.dataset.v,ok=v===CUR.ansv;
+  $$('.eqrow [data-v]').forEach(x=>{x.disabled=true;if(x.dataset.v===CUR.ansv)x.classList.add('ok');});
+  if(!ok)b.classList.add('no');
+  finishAnswer({res:ok?'recog':'miss',err:ok?null:(v==='s'?'subscript':'wrong')});
+}
+function answerMiss(){
+  if(CUR.done)return;
+  $$('.opt,.vopt,.tk,.side,.arrow').forEach(b=>b.disabled=true);
+  const inp=$('#inp');if(inp)inp.disabled=true;
+  $$('.opt[data-i],.vopt[data-i]').forEach((b,j)=>{if(CUR.opts&&CUR.opts[j]&&CUR.opts[j].v===CUR.ansv)b.classList.add('ok');});
+  $$('.eqrow [data-v]').forEach(x=>{if(x.dataset.v===CUR.ansv)x.classList.add('ok');});
+  finishAnswer({res:'miss',err:'skip'});
+}
+function points(res){
+  if(res==='miss')return 0;
+  const base=res==='indep'?20:(res==='assist'?8:12);
+  return (base*(1+Math.min(3,Math.floor(M.streak/3))*0.5))|0;
+}
+function finishAnswer(r){
+  CUR.done=true;CUR.res=r;
+  record(r.res,CUR.tid,CUR.spec.id,false);
+  M.done++;
+  if(r.res==='miss'){M.streak=0;M.missed[CUR.tid]=1;requeue(CUR.tid);}
+  else{
+    M.streak++;if(M.streak>M.best)M.best=M.streak;
+    if(!CUR.slot.retry)M.first++;
+    r.pts=points(r.res);M.score+=r.pts;
+  }
+  DB().total=(DB().total|0)+(r.pts||0);save();
+  showFeedback();
+}
+function answerText(){
+  const spec=CUR.spec;
+  if(spec.type==='WR'&&!spec.w.opts)return spec.w.ph[0];
+  if(spec.kind==='tap')return spec.mode==='coef'?'the number in front of the formula':(spec.want==='L'?'the left side of the arrow':'the right side of the arrow');
+  if(spec.vk==='eqpick')return 'the line with formulas and an arrow';
+  if(spec.vk==='am')return 'Panel '+CUR.ansv;
+  if(spec.type==='T2V')return 'the other picture';
+  return TID[spec.term].term;
+}
+function showFeedback(){
+  const spec=CUR.spec,r=CUR.res,t=TID[spec.term];
+  const a=$('.ans'),hp=$('.hrow'),bk=$('#bk'),hl=$('#hl');
+  if(a)a.hidden=true;if(hp)hp.hidden=true;if(bk)bk.innerHTML='';if(hl)hl.innerHTML='';
+  const scEl=$('#sc');scEl.textContent=M.score;
+  if(r.pts){scEl.classList.remove('bump');void scEl.offsetWidth;scEl.classList.add('bump');
+    const p=document.createElement('span');p.className='pop';p.textContent='+'+r.pts;scEl.appendChild(p);setTimeout(()=>p.remove(),950);}
+  $('.pbar i').style.width=pct()+'%';
+  const stk=$('#stk');stk.textContent=M.streak>1?M.streak+' in a row':'\u00a0';stk.className='stk'+(M.streak>1?' on':'');
+  let cls,head;
+  const autoOnly=(CUR.scaf||spec.scaffold)&&!CUR.hint&&!CUR.bank&&!CUR.fixed;
+  if(r.res==='indep'||r.res==='recog'||(r.res==='assist'&&autoOnly)){cls='ok';head='Correct';}
+  else if(r.res==='assist'&&CUR.fixed){cls='ok';head='Correct';}
+  else if(r.res==='assist'){cls='help';head='Correct, with help';}
+  else{cls='no';head='Not quite';}
+  let h='<span class="hd">'+head+'</span>';
+  let shownContrast=false;
+  if(r.res==='miss'){
+    const at=answerText();
+    h+='<div class="line">'+esc(at.charAt(0).toUpperCase()+at.slice(1))+'</div>';
+    if(r.err&&r.err.indexOf('competitor:')===0){
+      const cid=r.err.split(':')[1];
+      if(cid!==spec.term){const c=contrast(cid,spec.term);if(c){h+='<div class="line">'+esc(c)+'</div>';shownContrast=true;}}
+    }
+    if(r.err==='subscript')h+='<div class="line">That small number counts atoms inside one molecule. A coefficient is the number in front.</div>';
+    if(spec.type==='WR')h+='<div class="line">'+esc(spec.w.fb)+'</div>';
+    else if(spec.cuekind!=='def'&&spec.term)h+='<div class="line"><span class="tagl">Definition</span>'+esc(t.def)+'</div>';
+    /* a short science note, but only when no contrast line already did that job */
+    if(!shownContrast&&t.note)h+='<div class="line"><span class="tagl">Remember</span>'+esc(t.note)+'</div>';
+  }else if(CUR.fixed)h+='<div class="line">Spelling fixed: <b>'+esc(TID[spec.term].term)+'</b></div>';
+  h+='<div class="actions"><button class="go" id="nx">Next</button></div>';
+  const fb=$('#fb');fb.className='fb '+cls;fb.innerHTML=h;fb.hidden=false;
+  const nx=$('#nx');
+  nx.onclick=()=>{M.i++;nextPrompt();};
+  nx.focus();
+}
+
+/* ---------- round finished ---------- */
+function finishRound(early){
+  const finished=!early&&M.i>=M.queue.length;
+  const before=DB().rank|0;
+  if(finished&&!M.recall&&M.ri===(DB().r|0))DB().r=Math.min(ROUNDS.length,(DB().r|0)+1);
+  if(M.score>(DB().best|0))DB().best=M.score;
+  const p=masteryPts(),rk=rankOf(p),up=rk>before;
+  if(up)DB().rank=rk;
+  save();navTo('done');
+  const missedN=Object.keys(M.missed).length;
+  let next;
+  if(!finished)next='<p class="lead">Stopped partway. Everything you answered is saved.</p>';
+  else if(M.recall)next='<p class="lead">Keep playing and words come back for another check once enough other questions have gone by.</p>';
+  else if((DB().r|0)<ROUNDS.length)next='<p class="lead">Next up: '+esc(ROUNDS[DB().r|0].name)+'.</p>';
+  else next='<p class="lead">All five rounds done. The arcade is open, and words keep coming back for checks as you play.</p>';
+  render(topbar()+'<section class="card">'+
+    '<span class="tag mono">'+esc(roundLabel())+(finished?' complete':'')+'</span>'+
+    (up?'<h1>'+esc(RANKS[rk][1])+'</h1><p class="lead">New rank'+esc(sayName(', ',''))+'.</p>'
+       :'<div class="big-score">'+M.score+'</div>')+
+    '<div class="stat4">'+
+      '<div class="kv"><strong>'+M.first+'</strong><small>right the first time</small></div>'+
+      '<div class="kv"><strong>'+M.best+'</strong><small>best streak</small></div>'+
+      '<div class="kv"><strong>'+missedN+'</strong><small>'+(missedN===1?'word to look at again':'words to look at again')+'</small></div>'+
+    '</div>'+
+    (missedN?'<p class="hint">'+Object.keys(M.missed).map(id=>esc(TID[id].term)).join(' \u00b7 ')+'</p>':'')+
+    next+
+    '<div class="actions">'+
+      '<button class="go" id="cont">'+(!finished?'Keep going':((DB().r|0)<ROUNDS.length?'Next round':'Play the arcade'))+'</button>'+
+      '<button class="btn-s" id="hm">Home</button></div></section>');
+  $('#cont').onclick=()=>{
+    if(!finished)startRound(M.recall?ROUNDS.length:M.ri);
+    else if((DB().r|0)<ROUNDS.length)startRound();
+    else arcadeIntro();
+  };
+  $('#hm').onclick=home;
+  $('#cont').focus();
+  if(finished&&(up||missedN===0))burst(up?150:90);
+}
+
+/* ======================= arcade ======================= */
+const ARC_N=20;
+/* a definition takes longer to read than a picture, so each gets its own clock */
+function arcBudget(spec,n){
+  const wordy=(spec.vk==='pkdef');
+  return Math.max(wordy?9000:6800,(wordy?14000:10500)-n*250);
+}
+function stopArc(){if(A&&A.raf){cancelAnimationFrame(A.raf);A.raf=0;}A=null;}
+function arcadeIntro(){
+  navTo('arcintro');
+  render(topbar()+'<section class="card">'+
+    '<span class="tag mono">Arcade</span>'+
+    '<h1>Chain Reaction</h1>'+
+    '<p class="lead">Twenty questions, three lives, and a clock that gets a little shorter each time. Every right answer in a row raises your multiplier.</p>'+
+    '<div class="mini">'+
+      '<button type="button" style="cursor:default"><b>3 lives</b><span>A wrong answer or a timeout costs one.</span></button>'+
+      '<button type="button" style="cursor:default"><b>Multiplier</b><span>Climbs to 5x while your chain holds.</span></button>'+
+      '<button type="button" style="cursor:default"><b>Keys 1 to 4</b><span>Or tap. The clock never stops.</span></button>'+
+    '</div>'+
+    '<p class="hint">The arcade is for speed, so it does not count toward the words you have shown you know. Words you miss here do come back in the practice rounds.</p>'+
+    (DB().arcBest?'<p class="lead">Your best: <b>'+DB().arcBest+'</b></p>':'')+
+    '<div class="actions"><button class="go" id="gb">Start</button><button class="btn-s" id="hm">Home</button></div></section>');
+  $('#gb').onclick=arcadeStart;$('#hm').onclick=home;$('#gb').focus();
+}
+function arcadeStart(){
+  const order=[];while(order.length<ARC_N)interleave(TERMS.slice()).forEach(t=>{if(order.length<ARC_N)order.push(t.id);});
+  A={q:order,n:0,score:0,combo:0,maxc:0,lives:3,right:0,done:false,raf:0,t0:0,budget:12000,spec:null,opts:null,ansv:null};
+  navTo('arcade');arcNext();
+}
+function arcMul(){return Math.min(5,1+Math.floor(A.combo/3));}
+function arcNext(){
+  if(A.raf){cancelAnimationFrame(A.raf);A.raf=0;}
+  if(A.lives<=0||A.n>=A.q.length){arcadeEnd();return;}
+  const tid=A.q[A.n];
+  const spec=chooseSpec('arcade',tid)||chooseSpec('pick',tid);
+  A.spec=spec;A.done=false;
+  const nOpt=spec.type==='M2'?2:4;
+  const opts=shuf([tid].concat(optionsFor(tid,nOpt-1))).map(id=>({v:id,h:esc(TID[id].term)}));
+  A.opts=opts;A.ansv=tid;
+  A.budget=arcBudget(spec,A.n);
+  const cue=spec.vk==='pkdef'
+    ? '<div class="cue"><small>'+esc(spec.label)+'</small>'+fm(spec.cue)+'</div>'
+    : visHTML(spec.vis);
+  render(topbar()+'<section class="card q">'+
+    '<div class="arcbar">'+
+      '<button class="exitb" id="leave">Exit</button>'+
+      '<div class="lives" role="img" aria-label="'+A.lives+' lives left">'+[0,1,2].map(i=>'<i class="'+(i<A.lives?'':'gone')+'"></i>').join('')+'</div>'+
+      '<div class="clock" id="ck"><i></i></div>'+
+      '<span class="combo" id="cmb">'+arcMul()+'x</span>'+
+      '<span class="sc" id="sc">'+A.score+'</span>'+
+    '</div>'+
+    '<h2 class="stem">'+(spec.vk==='pkdef'?'Which word matches this?':esc(MAND[spec.vis].prompt))+'</h2>'+cue+
+    optButtons(opts.map(o=>o.h),'two')+
+    '<div id="fb" class="fb" role="status" aria-live="polite" hidden></div></section>');
+  $('#leave').onclick=()=>ask('Leave the arcade? Your score so far is kept.',()=>{stopArc();home();});
+  $$('.opt[data-i]').forEach(b=>b.onclick=()=>arcAnswer(+b.dataset.i));
+  A.t0=performance.now();
+  const bar=$('#ck i'),ck=$('#ck');
+  (function tick(now){
+    if(!A||A.done)return;
+    const left=Math.max(0,1-(performance.now()-A.t0)/A.budget);
+    bar.style.width=(left*100)+'%';
+    ck.classList.toggle('warn',left<0.3);
+    if(left<=0){arcAnswer(-1);return;}
+    A.raf=requestAnimationFrame(tick);
+  })();
+}
+function arcAnswer(i){
+  if(!A||A.done)return;
+  A.done=true;if(A.raf){cancelAnimationFrame(A.raf);A.raf=0;}
+  const timeout=(i<0),ok=!timeout&&A.opts[i].v===A.ansv;
+  $$('.opt[data-i]').forEach((b,j)=>{b.disabled=true;
+    if(A.opts[j].v===A.ansv)b.classList.add('ok');else if(j===i)b.classList.add('no');});
+  let gained=0;
+  if(ok){
+    const speed=Math.max(0,1-(performance.now()-A.t0)/A.budget);
+    gained=Math.round((10+speed*10)*arcMul());
+    A.score+=gained;A.right++;A.combo++;if(A.combo>A.maxc)A.maxc=A.combo;
+    record('recog',A.ansv,A.spec.id,true);
+  }else{
+    A.combo=0;A.lives--;
+    record('miss',A.ansv,A.spec.id,true);
+  }
+  $('#sc').textContent=A.score;$('#cmb').textContent=arcMul()+'x';
+  const fb=$('#fb');
+  fb.className='fb '+(ok?'ok':'no');
+  fb.innerHTML='<span class="hd">'+(ok?'Correct':(timeout?'Out of time':'Not quite'))+'</span>'+
+    (ok?'':'<div class="line">'+esc(TID[A.ansv].term)+'</div>');
+  fb.hidden=false;
+  A.n++;
+  setTimeout(()=>{if(A)arcNext();},ok?620:1250);
+}
+function arcadeEnd(){
+  const prev=DB().arcBest|0,best=Math.max(prev,A.score);
+  DB().arcBest=best;DB().total=(DB().total|0)+A.score;save();
+  const beat=A.score>prev&&prev>0,score=A.score,right=A.right,maxc=A.maxc,cleared=A.n>=ARC_N&&A.lives>0;
+  stopArc();navTo('done');
+  render(topbar()+'<section class="card">'+
+    '<span class="tag mono">Chain Reaction</span>'+
+    '<div class="big-score">'+score+'</div>'+
+    (beat?'<p class="lead"><b>New best'+esc(sayName(', ',''))+'.</b></p>':(best>score?'<p class="lead">Best so far: '+best+'</p>':''))+
+    '<div class="stat4">'+
+      '<div class="kv"><strong>'+right+'</strong><small>right</small></div>'+
+      '<div class="kv"><strong>'+maxc+'</strong><small>longest chain</small></div>'+
+      '<div class="kv"><strong>'+(cleared?'Cleared':'Out of lives')+'</strong><small>how it ended</small></div>'+
+    '</div>'+
+    '<div class="actions"><button class="go" id="again">Play again</button><button class="btn-s" id="hm">Home</button></div></section>');
+  $('#again').onclick=arcadeStart;$('#hm').onclick=home;$('#again').focus();
+  if(beat||cleared)burst(140);
+}
+
+/* ======================= home and words ======================= */
+function counts(){const c={new:0,practiced:0,typed:0,ready:0,demo:0,needs:0};TERMS.forEach(t=>c[status(t.id)]++);return c;}
+function home(){
+  navTo('home');stopArc();
+  const r=DB().r|0,due=dueTerms().length,p=masteryPts(),nx=nextRank(p);
+  let label,sub;
+  if(r<ROUNDS.length){label='Round '+(r+1)+': '+ROUNDS[r].name;sub=ROUNDS[r].sub+' \u00b7 all 14 words';}
+  else{label='Recall check';sub=due?due+(due===1?' word is':' words are')+' ready':'Mixed check on the words you have done';}
+  render(topbar(true)+'<section class="card">'+
+    '<div class="tag mono" style="display:inline-block">Lewis Leopards Science</div>'+
+    '<div class="brand"><span class="bk" aria-hidden="true">&#9879;</span><h1>Vocab&nbsp;Builder</h1></div>'+
+    (who()?'<p class="lead">Hi '+esc(who())+'. Pick up where you left off.</p>':'')+
+    (who()?'':'<div class="namebox"><label for="nm">First name</label>'+
+      '<div class="nmrow"><input id="nm" maxlength="20" autocomplete="given-name" placeholder="Brock"><button class="btn-s" id="nmgo">Save</button></div></div>')+
+    '<button class="big" id="play"><b>'+esc(label)+'</b><span>'+esc(sub)+'</span></button>'+
+    '<div class="rmap">'+ROUNDS.map((x,i)=>'<span class="rm'+(i<r?' done':(i===r?' now':''))+'">'+esc(x.name)+'</span>').join('')+
+      '<span class="rm'+(r>=ROUNDS.length?' now':'')+'">Recall</span>'+
+      (r>=1?'<span class="rm arc">Arcade</span>':'')+'</div>'+
+    '<div class="rankrow"><b>'+esc(rankName(p))+'</b>'+
+      '<div class="rankbar"><i style="width:'+(nx?Math.round(100*p/nx[0]):100)+'%"></i></div>'+
+      '<span class="hint">'+(nx?(nx[0]-p)+' more to '+esc(nx[1]):'Top rank')+'</span></div>'+
+    '<p class="hint">Rank comes from words you have typed with no help and words you still knew after a gap.</p>'+
+    '<div class="foot">'+
+      (r>=1?'<button class="linkbtn" id="arc">Arcade</button>':'')+
+      '<button class="linkbtn" id="prog">My words</button>'+
+      (DB().arcBest?'<span class="hint">Arcade best: '+DB().arcBest+'</span>':'')+
+      (STORE_OK?'':'<span class="hint">This browser is not saving progress.</span>')+
+    '</div></section>');
+  const nm=$('#nm');
+  if(nm){
+    const setn=()=>{const v=nm.value.trim().slice(0,20);if(!v)return;DB().name=v;save();home();};
+    $('#nmgo').onclick=setn;
+    nm.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setn();}};
+  }
+  $('#play').onclick=()=>startRound();
+  $('#prog').onclick=words;
+  const ab=$('#arc');if(ab)ab.onclick=arcadeIntro;
+}
+function words(){
+  navTo('words');
+  const c=counts();
+  render(topbar()+'<section class="card">'+
+    '<h2>'+(who()?esc(who())+'&rsquo;s words':'My words')+'</h2>'+
+    '<div class="stat4">'+
+      '<div class="kv"><strong>'+c.demo+'</strong><small>recalled after a gap</small></div>'+
+      '<div class="kv"><strong>'+(c.typed+c.ready)+'</strong><small>typed with no help</small></div>'+
+      '<div class="kv"><strong>'+c.new+'</strong><small>not started</small></div>'+
+    '</div>'+
+    '<div class="wgrid">'+TERMS.map(t=>{
+      const s=status(t.id),e=E(t.id);
+      return '<div class="wc '+s+'"><b>'+esc(t.term)+'</b><span>'+STNAME[s]+
+        (s!=='new'&&s!=='needs'&&e.due!=null?' \u00b7 back '+gapText(e.due-steps()):'')+'</span></div>';
+    }).join('')+'</div>'+
+    '<div class="actions"><button class="go" id="hm">Back</button>'+
+      (who()?'<button class="linkbtn" id="rn">Change name</button>':'')+
+      '<button class="linkbtn" id="rs">Start over</button></div></section>');
+  $('#hm').onclick=home;
+  const rn=$('#rn');if(rn)rn.onclick=()=>{DB().name='';save();home();};
+  $('#rs').onclick=()=>{
+    const b=$('#rs');
+    if(b.dataset.c){REAL=fresh();save();toast('Progress cleared.');home();return;}
+    b.dataset.c='1';b.textContent='Tap again to clear everything';
+  };
+}
+
+home();
+</script>
+</body>
+</html>
