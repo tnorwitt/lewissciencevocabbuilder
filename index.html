@@ -419,8 +419,8 @@ const WR=[
  {id:'prod:t',term:'prod',s:'A student wrote: "The <u>reactants</u> are the ending substances in a chemical reaction." Which word makes the sentence correct?',opts:['prod','eq','mol'],fb:'The ending substances are the products.'},
  {id:'atom:t',term:'atom',s:'A student wrote: "A <u>molecule</u> is one of the tiny pieces that all matter is made of." Which word makes the sentence correct?',opts:['atom','coef','cal'],fb:'The tiny pieces that all matter is made of are atoms. A molecule is a group of them.'},
  {id:'mol:t',term:'mol',s:'A student wrote: "A group of atoms joined together is called an <u>atom</u>." Which word makes the sentence correct?',opts:['mol','rxn','prod'],fb:'A group of atoms joined together is a molecule.'},
- {id:'eq:t',term:'eq',s:'A student wrote: "A <u>chemical reaction</u> shows the reactants on the left and the products on the right, separated by an arrow." Which word makes the sentence correct?',opts:['eq','coef','cen'],fb:'The written statement with an arrow is a chemical equation. The reaction is the process itself.'},
- {id:'rxn:t',term:'rxn',s:'A student wrote: "A <u>chemical equation</u> is a process in which atoms rearrange to form new substances." Which word makes the sentence correct?',opts:['rxn','react','atom'],fb:'The process in which atoms rearrange is a chemical reaction. The equation is how we write it.'},
+ {id:'eq:t',term:'eq',s:'A student wrote: "A <u>carbohydrate</u> shows the reactants on the left and the products on the right, separated by an arrow." Which word makes the sentence correct?',opts:['eq','cal','prot'],fb:'The written statement with an arrow is a chemical equation.'},
+ {id:'rxn:t',term:'rxn',s:'A student wrote: "A <u>lipid</u> is a process in which atoms rearrange to form new substances." Which word makes the sentence correct?',opts:['rxn','cal','prot'],fb:'The process in which atoms rearrange to form new substances is a chemical reaction.'},
  {id:'cen:t',term:'cen',s:'A student wrote: "The energy associated with how atoms are arranged and bonded is called a <u>Calorie</u>." Which word makes the sentence correct?',opts:['cen','atom','prod'],fb:'That is chemical energy. A Calorie is a unit used to measure food energy.'},
  {id:'cal:t',term:'cal',s:'A student wrote: "The unit on a food label that measures food energy is called <u>chemical energy</u>." Which word makes the sentence correct?',opts:['cal','atom','prod'],fb:'The unit is the Calorie. Chemical energy is a kind of energy, not a unit.'},
  {id:'coef:t',term:'coef',s:'A student wrote: "In 2H2O, the 2 in front is called a <u>product</u>." Which word makes the sentence correct?',opts:['coef','mol','cal'],fb:'The number in front of a formula is a coefficient.'},
@@ -600,8 +600,9 @@ function matchTyped(raw,target){
 
 /* ======================= choosing what to ask ======================= */
 function partners(tid){return Object.keys(CONTRAST).filter(k=>k.split('|').includes(tid)).map(k=>k.split('|').find(x=>x!==tid));}
+const NOPAIR={eq:'rxn',rxn:'eq'};  /* chemical equation and chemical reaction are never on screen together as choices */
 function optionsFor(tid,n){
-  const out=[];const add=a=>a.forEach(x=>{if(x!==tid&&out.indexOf(x)<0&&out.length<n)out.push(x);});
+  const out=[];const add=a=>a.forEach(x=>{if(x!==tid&&x!==NOPAIR[tid]&&!(NOPAIR[x]&&out.indexOf(NOPAIR[x])>=0)&&out.indexOf(x)<0&&out.length<n)out.push(x);});
   add(shuf(partners(tid)));
   add(shuf(TERMS.filter(t=>t.grp===TID[tid].grp).map(t=>t.id)));
   add(shuf(TERMS.map(t=>t.id)));
@@ -1098,7 +1099,7 @@ const ARC_N=20;
 /* a definition takes longer to read than a picture, so each gets its own clock */
 function arcBudget(spec,n){
   const wordy=(spec.vk==='pkdef');
-  return Math.max(wordy?9000:6800,(wordy?14000:10500)-n*250);
+  return 2*Math.max(wordy?9000:6800,(wordy?14000:10500)-n*250);
 }
 function stopArc(){if(A&&A.raf){cancelAnimationFrame(A.raf);A.raf=0;}A=null;}
 function arcadeIntro(){
